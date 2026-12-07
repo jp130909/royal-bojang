@@ -949,7 +949,7 @@ function fillSheet(ws) {
     if (k.memo) { const m = ws.getCell(col + '92'); m.value = k.memo; m.alignment = { wrapText: true, vertical: 'top', horizontal: 'left' }; m.font = { name: '맑은 고딕', size: 8 }; }
   });
   const ml = Math.max(0, ...cols.map(k => (k.memo || '').split('\n').reduce((a, l) => a + Math.max(1, Math.ceil(l.length / 14)), 0)));
-  if (ml) { ws.getRow(92).height = Math.min(400, ml * 11 + 6); const b = ws.getCell('B92'); b.value = '메모'; b.alignment = { vertical: 'top', horizontal: 'center' }; b.font = { name: '맑은 고딕', size: 9, bold: true }; }
+  if (ml) { ws.getRow(92).height = Math.min(210, ml * 11 + 6); const b = ws.getCell('B92'); b.value = '메모'; b.alignment = { vertical: 'top', horizontal: 'center' }; b.font = { name: '맑은 고딕', size: 9, bold: true }; }
   ITEMS.forEach(it => {
     const rec = recOf(it.r); ws.getCell('E' + it.r).value = rec;
     let s = 0; cols.forEach(k => { s += Number(k.values[it.r]) || 0; });
@@ -957,6 +957,21 @@ function fillSheet(ws) {
     ws.getCell('I' + it.r).value = { formula: `G${it.r}-E${it.r}`, result: s - rec };
   });
   ws.getCell('E93').value = { formula: `SUM(K4:${last}4)`, result: ptot };
+  /* ---- 인쇄: A4 가로 4장(카테고리 단위로 나눔), 계약 6건 안팎마다 다음 세트 ---- */
+  /* 긴 상품명이 옆 칸으로 넘치지 않게: 상품명 줄 2줄 줄바꿈 */
+  ws.getRow(3).height = 30;
+  cols.forEach((k, i) => { [2, 3, 5, 6].forEach(r => { const c = ws.getCell(COLS[i] + r); c.alignment = Object.assign({}, c.alignment, { wrapText: true, vertical: 'middle', horizontal: 'center' }); c.font = Object.assign({}, c.font, { size: r === 3 ? 8 : 9 }); }); });
+  ITEMS.forEach(it => { ws.getCell('I' + it.r).numFmt = '[Blue]▲#,##0;[Red]▼#,##0;"—"'; });
+  ws.pageSetup = Object.assign({}, ws.pageSetup, {
+    paperSize: 9, orientation: 'landscape', fitToPage: false, scale: 85,
+    horizontalCentered: true, verticalCentered: false, pageOrder: 'downThenOver',
+    margins: { left: 0.3, right: 0.3, top: 0.45, bottom: 0.45, header: 0.2, footer: 0.2 },
+    printArea: `B2:${last}93`, printTitlesRow: '2:9', printTitlesColumn: 'B:I'
+  });
+  const who = S.customer ? `${S.customer} 님 보장분석` : '보장분석';
+  ws.headerFooter = { oddHeader: `&L&B${who}&B&R인카다이렉트 로얄본부 · &D`, oddFooter: '&C&P / &N' };
+  ws.rowBreaks = [];
+  [34, 61, 85].forEach(r => ws.getRow(r).addPageBreak());
 }
 function saveBlob(blob, name) { const u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
 const ds = () => today().replace(/\./g, '');
