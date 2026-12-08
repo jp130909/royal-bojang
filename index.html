@@ -756,7 +756,7 @@ function side() {
   calc();
   $('cNm').textContent = S.customer ? S.customer + ' 님' : '새 고객';
   $('cSt').textContent = (typeof boxKey !== 'undefined' && boxKey && boxSaved && !dirty) ? '보관함 자동 저장 · ' + boxSaved : dirty ? (typeof boxKey !== 'undefined' && boxKey ? '보관함에 저장 중…' : '저장 안 된 변경 있음') : (savedAt ? '저장됨 · ' + savedAt : '저장되지 않음');
-  const bb = $('bBox'); if (bb) bb.textContent = (typeof boxKey !== 'undefined' && boxKey) ? `🔓 고객 보관함 (${boxIdx.length})` : '🔒 고객 보관함';
+  const bb = $('bBox'); if (bb) bb.textContent = (typeof boxKey !== 'undefined' && boxKey) ? `${boxOpenMode ? '📁' : '🔓'} 고객 보관함 (${boxIdx.length})` : '🔒 고객 보관함';
   $('nReg').textContent = S.contracts.length ? '계약 ' + S.contracts.length : '';
   $('nRev').textContent = C.warn ? '확인 ' + C.warn : '';
   const lack = ITEMS.filter(it => ['no', 'low'].includes(judge(it.r).k)).length;
@@ -1327,12 +1327,34 @@ const IDB = {
 let boxKey = null, boxIdx = [], boxQ = '', boxHas = null, boxSaved = '', lastAct = Date.now();
 async function encJ(obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, boxKey, new TextEncoder().encode(JSON.stringify(obj)))); return { iv: b64(iv), data: b64(ct) }; }
 async function decJ(rec, key) { return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(rec.iv) }, key || boxKey, unb64(rec.data)))); }
-async function boxCheck() { try { boxHas = !!(await IDB.get('vault')); } catch (e) { boxHas = false; } return boxHas; }
+let boxOpenMode = false;
+const rawKey = async b => crypto.subtle.importKey('raw', unb64(b), 'AES-GCM', true, ['encrypt', 'decrypt']);
+async function boxCheck() {
+  try {
+    const v = await IDB.get('vault'); boxHas = !!v; boxOpenMode = !!(v && v.open);
+    if (v && v.open && !boxKey) { boxKey = await rawKey(v.key); const ix = await IDB.get('idx'); boxIdx = ix ? await decJ(ix) : []; side(); if (view === 'box') render(); }
+  } catch (e) { boxHas = false; }
+  return boxHas;
+}
+async function newVault(pw) {
+  if (pw) { const salt = crypto.getRandomValues(new Uint8Array(16)); return { key: await keyOf(pw, salt), meta: { salt: b64(salt) } }; }
+  const k = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+  return { key: k, meta: { open: true, key: b64(new Uint8Array(await crypto.subtle.exportKey('raw', k))) } };
+}
+/* 비밀번호 설정·변경·해제: 모든 고객 자료를 새 열쇠로 다시 암호화 */
+async function boxRekey(pw) {
+  const old = boxKey, recs = [];
+  for (const m of boxIdx) { const r = await IDB.get('c:' + m.id); if (r) recs.push([m.id, await decJ(r, old)]); }
+  const nv = await newVault(pw); boxKey = nv.key;
+  for (const [id, d] of recs) await IDB.set('c:' + id, await encJ(d));
+  await IDB.set('idx', await encJ(boxIdx));
+  await IDB.set('vault', Object.assign(nv.meta, { check: await encJ({ ok: 'royal' }) }));
+  boxOpenMode = !pw; lastAct = Date.now();
+}
 async function boxCreate(pw) {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  boxKey = await keyOf(pw, salt);
-  await IDB.set('vault', { salt: b64(salt), check: await encJ({ ok: 'royal' }) });
-  boxIdx = []; await IDB.set('idx', await encJ(boxIdx)); boxHas = true;
+  const nv = await newVault(pw); boxKey = nv.key;
+  await IDB.set('vault', Object.assign(nv.meta, { check: await encJ({ ok: 'royal' }) }));
+  boxIdx = []; await IDB.set('idx', await encJ(boxIdx)); boxHas = true; boxOpenMode = !pw;
 }
 async function boxUnlock(pw) {
   const v = await IDB.get('vault'); if (!v) return false;
@@ -1340,7 +1362,7 @@ async function boxUnlock(pw) {
   try { const c = await decJ(v.check, k); if (c.ok !== 'royal') return false; } catch (e) { return false; }
   boxKey = k; const ix = await IDB.get('idx'); boxIdx = ix ? await decJ(ix) : []; lastAct = Date.now(); return true;
 }
-function boxLock() { boxKey = null; boxIdx = []; if (view === 'box') render(); side(); }
+function boxLock() { if (boxOpenMode) return; boxKey = null; boxIdx = []; if (view === 'box') render(); side(); }
 async function boxSave(quiet) {
   if (!boxKey || !S.contracts.length) return;
   if (!S.id) S.id = uid();
@@ -1372,13 +1394,13 @@ async function boxReset() {
 let boxT;
 function boxAuto() { if (!boxKey || !S.contracts.length) return; clearTimeout(boxT); boxT = setTimeout(() => boxSave(true).catch(() => { }), 1500); }
 ['click', 'keydown', 'input'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, true));
-setInterval(() => { if (boxKey && Date.now() - lastAct > 30 * 60 * 1000) { boxLock(); toast('30분 동안 사용하지 않아 보관함을 잠갔어요'); } }, 60 * 1000);
+setInterval(() => { if (boxKey && !boxOpenMode && Date.now() - lastAct > 30 * 60 * 1000) { boxLock(); toast('30분 동안 사용하지 않아 보관함을 잠갔어요'); } }, 60 * 1000);
 
 function vBox() {
   if (boxHas === null) { boxCheck().then(render); return '<div class="empty">보관함 확인 중…</div>'; }
   const head = `<div class="kick">고객 보관함</div><h1>고객 보관함</h1><p class="sub">분석한 고객을 <b>이 PC의 이 브라우저 안에만</b> 저장해요. 서버로 보내지 않고 비밀번호로 암호화해서, 다른 PC나 다른 설계사와는 공유되지 않아요.</p>`;
-  if (!boxHas) return head + `<div class="card" style="max-width:520px"><b style="color:var(--navy)">보관함 만들기</b><p style="color:var(--mute);font-size:13px;margin:6px 0 12px">처음 한 번 비밀번호를 정해요. 비밀번호를 잊으면 보관함을 열 수 없고 초기화만 가능해요.</p>
-    <input class="inp" type="password" id="bxP1" placeholder="비밀번호 (4자 이상)" style="margin-bottom:8px"><input class="inp" type="password" id="bxP2" placeholder="비밀번호 확인" style="margin-bottom:12px"><button class="btn pri" data-a="bxCreate">보관함 만들기</button></div>`;
+  if (!boxHas) return head + `<div class="card" style="max-width:560px"><b style="color:var(--navy)">보관함 만들기</b><p style="color:var(--mute);font-size:13px;margin:6px 0 12px">비밀번호는 <b>선택</b>이에요. 이 PC를 혼자 쓰면 비워 두고 만들어도 돼요. 다른 사람과 같이 쓰는 PC라면 비밀번호를 거는 걸 권해요. 비밀번호는 나중에 걸거나 풀 수 있어요.</p>
+    <input class="inp" type="password" id="bxP1" placeholder="비밀번호 (선택, 4자 이상)" style="margin-bottom:8px"><input class="inp" type="password" id="bxP2" placeholder="비밀번호 확인" style="margin-bottom:12px"><button class="btn pri" data-a="bxCreate">보관함 만들기</button></div>`;
   if (!boxKey) return head + `<div class="card" style="max-width:520px"><b style="color:var(--navy)">보관함 열기</b><p style="color:var(--mute);font-size:13px;margin:6px 0 12px">30분 동안 쓰지 않으면 자동으로 잠겨요.</p>
     <input class="inp" type="password" id="bxPw" placeholder="보관함 비밀번호" style="margin-bottom:12px"><div class="row"><button class="btn pri" data-a="bxUnlock">열기</button><span class="right"></span><button class="btn sm" data-a="bxReset" style="color:var(--mute)">비밀번호를 잊었어요</button></div></div>`;
   const now = new Date(); now.setHours(0, 0, 0, 0);
@@ -1386,7 +1408,8 @@ function vBox() {
   const q = boxQ.trim(), list = boxIdx.filter(x => !q || x.name.includes(q));
   const soon = boxIdx.filter(x => x.next && dd(x.next.d) >= 0 && dd(x.next.d) <= 30).sort((a, b) => dd(a.next.d) - dd(b.next.d));
   const row = x => `<tr><td><b>${esc(x.name)}</b> <span style="color:var(--mute);font-size:12px">${x.age ? x.age + '세' : ''} ${esc(x.gender || '')}</span>${x.id === S.id ? ' <span class="chip me">지금 보는 고객</span>' : ''}</td><td class="num">${x.n}건 · ${fmt(x.prem)}원</td><td>${x.next ? `${esc(x.next.d)} <span class="chip ${dd(x.next.d) <= 30 ? 'no' : 'x'}">${esc(x.next.k)}</span>` : '-'}</td><td style="color:var(--mute);font-size:12px">${esc(ymd(new Date(x.updated)))}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm pri" data-bxo="${x.id}">열기</button> <button class="btn sm del" data-bxd="${x.id}">삭제</button></td></tr>`;
-  return head + `<div class="row" style="margin-bottom:14px"><input class="inp" id="bxQ" value="${esc(boxQ)}" placeholder="고객 이름 검색" style="max-width:260px"><span class="right"></span>${S.contracts.length ? `<button class="btn gold" data-a="bxSave">지금 고객 저장${S.customer ? ' (' + esc(S.customer) + ')' : ''}</button>` : ''}<button class="btn" data-a="bxLock">잠그기</button></div>
+  return head + `<div class="row" style="margin-bottom:14px"><input class="inp" id="bxQ" value="${esc(boxQ)}" placeholder="고객 이름 검색" style="max-width:260px"><span class="right"></span>${S.contracts.length ? `<button class="btn gold" data-a="bxSave">지금 고객 저장${S.customer ? ' (' + esc(S.customer) + ')' : ''}</button>` : ''}${boxOpenMode ? '<button class="btn" data-a="bxPw">비밀번호 걸기</button>' : '<button class="btn" data-a="bxPw">비밀번호 변경·해제</button><button class="btn" data-a="bxLock">잠그기</button>'}</div>
+  ${boxOpenMode ? '<div class="note" style="margin-bottom:14px">비밀번호 없이 쓰는 중이에요. 이 PC의 이 브라우저를 쓰는 사람은 누구나 보관함을 볼 수 있어요.</div>' : ''}
   ${soon.length ? `<div class="card" style="margin-bottom:14px;border-color:#F0C9C2;background:#FFF8F6"><b style="color:var(--red)">30일 안에 연락할 고객 ${soon.length}명</b><div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px">${soon.map(x => `<button class="btn sm" data-bxo="${x.id}">${esc(x.name)} · ${esc(x.next.d.slice(5))} ${esc(x.next.k)}</button>`).join('')}</div></div>` : ''}
   <div class="card">${list.length ? `<table><thead><tr><th>고객</th><th class="num">계약 · 월 보험료</th><th>다음 연락</th><th>저장일</th><th></th></tr></thead><tbody>${list.map(row).join('')}</tbody></table>` : `<div class="empty" style="padding:30px 0">${q ? '검색 결과가 없어요.' : '아직 저장한 고객이 없어요. 분석을 마치면 자동으로 저장돼요.'}</div>`}</div>
   <div class="note" style="margin-top:14px">보관함이 열려 있는 동안에는 분석 내용이 <b>자동으로 저장</b>돼요. 브라우저 기록을 지우면 보관함도 지워지니, 중요한 고객은 「고객 파일 저장」으로 따로 보관해 두세요. 주소(사이트)가 다르면 보관함도 따로예요.</div>`;
@@ -1417,7 +1440,13 @@ document.addEventListener('click', async e => {
   if (a === 'delc') { if ((await ask('계약 삭제', '이 계약을 목록에서 지울까요?', ['취소', '삭제'])) === 1) { S.contracts.splice(sel, 1); sel = 0; touch(); render(); } }
   if (a === 'xlreset') { if ((await ask('자동 값으로 되돌리기', '본부 양식에서 직접 고친 금액과 메모를 모두 지우고 자동 판정 값으로 되돌릴까요?', ['취소', '되돌리기'])) === 1) { S.contracts.forEach(c => { delete c.cellOv; delete c.memoOv; }); S.rec = {}; touch(); render(); } }
   if (a === 'print') window.print();
-  if (a === 'bxCreate') { const p1 = $('bxP1').value, p2 = $('bxP2').value; if (p1.length < 4) return toast('비밀번호를 4자 이상 넣어 주세요'); if (p1 !== p2) return toast('비밀번호 확인이 달라요'); await boxCreate(p1); toast('보관함을 만들었어요'); if (S.contracts.length) await boxSave(true); render(); }
+  if (a === 'bxPw') {
+    const r = await ask(boxOpenMode ? '비밀번호 걸기' : '비밀번호 변경·해제', boxOpenMode ? '새 비밀번호를 넣어 주세요(4자 이상). 잊으면 보관함을 열 수 없어요.' : '새 비밀번호를 넣으면 바뀌고, <b>비워 두면 비밀번호가 풀려요.</b>', ['취소', '적용'], { type: 'password', ph: '새 비밀번호' });
+    if (r.i !== 1) return; if (r.v && r.v.length < 4) return toast('비밀번호를 4자 이상 넣어 주세요');
+    if (boxOpenMode && !r.v) return toast('비밀번호를 넣어 주세요');
+    await boxRekey(r.v); toast(r.v ? '비밀번호를 걸었어요' : '비밀번호를 풀었어요'); render(); side(); return;
+  }
+  if (a === 'bxCreate') { const p1 = $('bxP1').value, p2 = $('bxP2').value; if (p1 && p1.length < 4) return toast('비밀번호를 4자 이상 넣어 주세요'); if (p1 !== p2) return toast('비밀번호 확인이 달라요'); await boxCreate(p1); toast(p1 ? '보관함을 만들었어요' : '비밀번호 없이 보관함을 만들었어요'); if (S.contracts.length) await boxSave(true); render(); }
   if (a === 'bxUnlock') { if (await boxUnlock($('bxPw').value)) { toast('보관함을 열었어요'); render(); } else toast('비밀번호가 맞지 않아요'); }
   if (a === 'bxReset') boxReset();
   if (a === 'bxSave') { await boxSave(); render(); }
