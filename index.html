@@ -669,13 +669,16 @@ function calc() {
 }
 /* 실손 세대: 계약 가입일 기준 (1세대 ~2009.09 / 2세대 2009.10~2017.03 / 3세대 2017.04~2021.06 / 4세대 2021.07~2026.05.05 / 5세대 2026.05.06~) */
 const GENS = [['2009-10-01', '1세대', '~2009.09'], ['2017-04-01', '2세대', '2009.10~2017.03'], ['2021-07-01', '3세대', '2017.04~2021.06'], ['2026-05-06', '4세대', '2021.07~2026.05'], ['9999', '5세대', '2026.05~']];
+/* 세대별 보상 비율(대표 기준, 상품·가입 유형에 따라 다를 수 있음) */
+const PAY = { '1세대': '급여·비급여 대부분(상품별 상이)', '2세대': '급여·비급여 90%', '3세대': '급여 90%·비급여 80%', '4세대': '급여 80%·비급여 70%', '5세대': '급여 80%·비급여 중증 70%/비중증 50%' };
 function silsonGen(c, values) {
   if (![16, 17, 18, 19].some(r => values[r] != null)) return null;
   const d = String(c.joinDate || '').replace(/\./g, '-');
   const kind = /노후/.test(c.product) ? '노후실손 ' : /유병/.test(c.product) ? '유병력자실손 ' : '';
   if (!/^\d{4}-\d{2}-\d{2}/.test(d)) return { gen: '세대?', range: '', kind, full: '실손 세대 확인 필요(가입일 없음)' };
   const g = GENS.find(x => d < x[0]);
-  return { gen: g[1], range: g[2], kind, full: `${kind}실손 ${g[1]} (가입 ${d.slice(0, 7).replace('-', '.')})` };
+  const pay = g[1] === '1세대' && /생명/.test(c.insurer) ? '급여·비급여 80%(생보 1세대)' : PAY[g[1]];
+  return { gen: g[1], range: g[2], kind, pay, full: `${kind}실손 ${g[1]}(${d.slice(0, 7).replace('-', '.')} 가입)\n보상: ${pay}` };
 }
 const recOf = r => S.rec[r] != null && S.rec[r] !== '' ? Number(S.rec[r]) : IT[r].rec;
 function judge(r) {
@@ -818,7 +821,7 @@ function vRev() {
     <table class="rtab"><thead><tr><th>담보명</th><th>신정원 분류</th><th>금액</th><th>본부 양식 칸</th><th>판정</th><th></th></tr></thead><tbody>${rows}</tbody></table>
     <div class="row" style="margin-top:10px"><button class="btn sm" data-a="addr">+ 담보 추가</button></div>
     ${altPanel(c)}
-    ${memo ? `<div class="note" style="margin-top:14px;white-space:pre-wrap"><b>엑셀 메모</b>\n${esc(memo)}</div>` : ''}
+    ${memo ? `<div class="note" style="margin-top:14px;white-space:pre-wrap"><b>엑셀 비고</b>\n${esc(memo)}</div>` : ''}
   </div></div>`;
 }
 function altPanel(c) {
@@ -843,7 +846,7 @@ function vSum() {
     const its = ITEMS.filter(i => i.cat === cat).filter(i => filt === 'all' || ['no', 'low'].includes(judge(i.r).k));
     if (!its.length) return '';
     const all = ITEMS.filter(i => i.cat === cat), ok = all.filter(i => judge(i.r).k === 'ok').length, tgt = all.filter(i => judge(i.r).k !== 'na').length;
-    const sgl = cat === '실손 의료비' ? C.cols.filter(k => k.silson).map(k => `<span class="chip me" style="margin:0 4px 4px 0">${esc(k.c.insurer)} · ${esc(k.silson.kind + k.silson.gen)}</span>`).join('') : '';
+    const sgl = cat === '실손 의료비' ? C.cols.filter(k => k.silson).map(k => `<span class="chip me" style="margin:0 4px 4px 0" title="${esc(k.silson.pay)}">${esc(k.c.insurer)} · ${esc(k.silson.kind + k.silson.gen)} · ${esc(k.silson.pay)}</span>`).join('') : '';
     return `<div class="card cat"><h3>${esc(cat)}<span>${ok}/${tgt} 충족</span></h3>${sgl ? `<div style="margin:-2px 0 6px">${sgl}</div>` : ''}${its.map(i => {
       const j = judge(i.r), rec = recOf(i.r), cur = C.tot[i.r] || 0, p = rec ? Math.min(100, cur / rec * 100) : 0;
       const col = j.k === 'ok' ? 'var(--green)' : j.k === 'low' ? 'var(--amber)' : '#D8D3C4';
@@ -875,7 +878,7 @@ function vXl() {
     }
     h += `<tr><td class="l">${esc(it.n)}</td><td><input data-rec="${it.r}" value="${fmt(recOf(it.r))}"></td><td class="sum" id="xs${it.r}"></td><td class="gap" id="xg${it.r}"></td>${cols.map(k => { const v = k.values[it.r], ev = k.evidence[it.r], ov = k.c.cellOv && k.c.cellOv[it.r] != null; return `<td><input class="${ev && !ov && v != null ? (/^\[/.test(ev) ? 'fill' : 'auto') : ''}" data-cid="${k.c.id}" data-r="${it.r}" value="${fmt(v)}" title="${esc(ev || '')}"></td>`; }).join('')}</tr>`;
   });
-  h += `<tr class="g"><td class="l">메모</td><td colspan="${span - 1}"></td></tr><tr><td class="l" style="vertical-align:top">계약별 메모<br><small style="color:var(--mute)">엑셀 92행</small></td><td></td><td></td><td></td>${cols.map(k => `<td><textarea data-cid="${k.c.id}" data-k="memo">${esc(k.memo)}</textarea></td>`).join('')}</tr></tbody>`;
+  h += `<tr class="g"><td class="l">비고</td><td colspan="${span - 1}"></td></tr><tr><td class="l" style="vertical-align:top">계약별 비고<br><small style="color:var(--mute)">엑셀 92행</small></td><td></td><td></td><td></td>${cols.map(k => `<td><textarea data-cid="${k.c.id}" data-k="memo">${esc(k.memo)}</textarea></td>`).join('')}</tr></tbody>`;
   return `<div class="kick">STEP 4</div><div class="row"><h1>본부 양식</h1><span class="right"></span><button class="btn" data-a="xlreset">자동 값으로 되돌리기</button><button class="btn pri" id="bXl">본부 엑셀 내려받기</button></div>
   <p class="sub">본부 엑셀 양식과 같은 배치예요. 노란 칸은 자동 입력, 파란 칸은 다른 리포트로 보완한 값이에요(마우스를 올리면 근거 담보), 모든 칸은 직접 고칠 수 있어요. 여기서 고친 값은 현황·리포트·엑셀에 모두 반영돼요.${C.cols.length > 15 ? ' <b>계약이 15건을 넘어 앞의 15건만 표시해요.</b>' : ''}</p>
   <div class="xwrap"><table class="xt">${h}</table></div>`;
@@ -923,21 +926,36 @@ function vRep() {
 }
 
 /* ---------- 엑셀 ---------- */
+function shortProd(p) {
+  let s = String(p || '');
+  s = s.replace(/\([^()]*\)|（[^（）]*）|\[[^\]]*\]/g, ' ').replace(/\([^()]*\)/g, ' ').replace(/\([^)]*$/, ' ');
+  s = s.replace(/_.*$/, ' ');
+  s = s.replace(/^\s*(무배당|무\)|무\s)/, ' ');
+  s = s.replace(/\s무배당.*$/, ' ').replace(/무배당/g, ' ');
+  s = s.replace(/(?<!\d)(0\d|1\d|2\d)(0[1-9]|1[0-2])(?:\.\d)?(?![\d.])/g, ' ');
+  s = s.replace(/\d종|TM플랜|표준체|무해지|해약환급금.*|해지환급금.*|간편가입형|연만기|세만기|갱신형|계약전환용/g, ' ');
+  s = s.replace(/^\s*(삼성화재|한화생명|한화손보|메리츠화재|메리츠|현대해상|DB손보|DB생명|KB손보|KB|NH|AIA)\s+/, ' ').replace(/^\s*(교보|ABL)(?=\S)/, ' ');
+  s = s.replace(/\s+/g, ' ').replace(/\s*·\s*/g, '·').trim();
+  return s || String(p || '');
+}
+
+const SPACER = new Set([7, 15, 20, 25, 35, 42, 48, 62, 69, 74, 79, 86, 89]);
 function fillSheet(ws) {
   const cols = C.cols.slice(0, 15), n = cols.length, last = COLS[Math.max(0, n - 1)];
   for (let i = 5; i < n; i++) {
     const col = COLS[i];
-    ws.getColumn(col).width = ws.getColumn('O').width;
     for (let r = 2; r <= 93; r++) { const src = ws.getCell('O' + r); ws.getCell(col + r).style = JSON.parse(JSON.stringify(src.style || {})); }
     try { ws.mergeCells(`${col}8:${col}9`); } catch (e) { }
     ws.getCell(col + '8').value = '갱신형 여부';
   }
-  if (S.customer) ws.getCell('B2').value = `${S.customer} 고객님의 보장분석 리포트`;
+  for (let i = 0; i < Math.max(n, 5); i++) ws.getColumn(COLS[i]).width = 14;
+  ws.getCell('B2').value = `${S.customer || ''} 고객님 보장분석 리포트`.trim();
   let ptot = 0;
   cols.forEach((k, i) => {
     const col = COLS[i];
     INFO.forEach(([key, , row]) => {
-      const v = key === 'renewal' ? k.renewal : k.c[key];
+      let v = key === 'renewal' ? k.renewal : k.c[key];
+      if (key === 'product') v = shortProd(v);
       if (key === 'premium') { const m = num(v); if (m != null) { ws.getCell(col + row).value = m; ptot += m; } }
       else if (v) ws.getCell(col + row).value = v;
     });
@@ -946,30 +964,60 @@ function fillSheet(ws) {
       const cell = ws.getCell(col + it.r); cell.value = Number(v);
       if (k.silson && it.r >= 16 && it.r <= 19) cell.numFmt = `"${k.silson.kind}${k.silson.gen} "#,##0`;
     });
-    if (k.memo) { const m = ws.getCell(col + '92'); m.value = k.memo; m.alignment = { wrapText: true, vertical: 'top', horizontal: 'left' }; m.font = { name: '맑은 고딕', size: 8 }; }
+    if (k.memo) ws.getCell(col + '92').value = k.memo;
   });
-  const ml = Math.max(0, ...cols.map(k => (k.memo || '').split('\n').reduce((a, l) => a + Math.max(1, Math.ceil(l.length / 14)), 0)));
-  if (ml) { ws.getRow(92).height = Math.min(210, ml * 11 + 6); const b = ws.getCell('B92'); b.value = '메모'; b.alignment = { vertical: 'top', horizontal: 'center' }; b.font = { name: '맑은 고딕', size: 9, bold: true }; }
+  /* 마지막 계약 옆 칸을 빈 글자로 채워 긴 글자가 넘쳐 보이지 않게 */
+  if (n < 15) [2, 3, 4, 5, 6].forEach(r => { ws.getCell(COLS[n] + r).value = ''; });
   ITEMS.forEach(it => {
     const rec = recOf(it.r); ws.getCell('E' + it.r).value = rec;
     let s = 0; cols.forEach(k => { s += Number(k.values[it.r]) || 0; });
     ws.getCell('G' + it.r).value = { formula: `SUM(K${it.r}:${last}${it.r})`, result: s };
     ws.getCell('I' + it.r).value = { formula: `G${it.r}-E${it.r}`, result: s - rec };
+    ws.getCell('I' + it.r).numFmt = '[Blue]▲#,##0;[Red]▼#,##0;"—"';
   });
   ws.getCell('E93').value = { formula: `SUM(K4:${last}4)`, result: ptot };
-  /* ---- 인쇄: A4 가로 4장(카테고리 단위로 나눔), 계약 6건 안팎마다 다음 세트 ---- */
-  /* 긴 상품명이 옆 칸으로 넘치지 않게: 상품명 줄 2줄 줄바꿈 */
-  ws.getRow(3).height = 30;
-  cols.forEach((k, i) => { [2, 3, 5, 6].forEach(r => { const c = ws.getCell(COLS[i] + r); c.alignment = Object.assign({}, c.alignment, { wrapText: true, vertical: 'middle', horizontal: 'center' }); c.font = Object.assign({}, c.font, { size: r === 3 ? 8 : 9 }); }); });
-  ITEMS.forEach(it => { ws.getCell('I' + it.r).numFmt = '[Blue]▲#,##0;[Red]▼#,##0;"—"'; });
+  ws.getCell('B92').value = '비고';
+  /* 줄바꿈 없이 들어가도록 머리글 문구 정리 */
+  ws.getColumn('B').width = 12.5;
+  ws.getCell('E8').value = '권장(만원)'; ws.getCell('G8').value = '현재(만원)';
+  for (let r = 10; r <= 91; r++) { const c = ws.getCell('B' + r); if (typeof c.value === 'string') c.value = c.value.replace(/\s*\n\s*/g, ''); }
+  for (let r = 2; r <= 9; r++) ['E', 'G', 'I'].forEach(col => { const c = ws.getCell(col + r); if (typeof c.value === 'string') c.value = c.value.replace(/\s*\n\s*/g, ''); });
+
+  /* ---- 글꼴·정렬 통일: 맑은 고딕 10pt, 가운데, 줄바꿈 없음 (비고만 여러 줄) ---- */
+  const lastIdx = 10 + Math.max(n, 5);   /* K=11번째 열 */
+  for (let r = 2; r <= 93; r++) {
+    for (let c = 2; c <= lastIdx; c++) {
+      const cell = ws.getRow(r).getCell(c);
+      const memo = r === 92 && c >= 11;
+      cell.font = Object.assign({}, cell.font || {}, { name: '맑은 고딕', size: memo ? 9 : 10 });
+      cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: memo, shrinkToFit: false };
+    }
+  }
+  ws.getCell('B2').font = Object.assign({}, ws.getCell('B2').font, { size: 18, bold: true });
+  ['B93', 'E93'].forEach(a => { ws.getCell(a).font = Object.assign({}, ws.getCell(a).font, { size: 14, bold: true }); });
+  ws.getCell('B92').font = Object.assign({}, ws.getCell('B92').font, { bold: true });
+  ws.getRow(3).height = 16.5;
+  const ml = Math.max(0, ...cols.map(k => (k.memo || '').split('\n').reduce((a, l) => a + Math.max(1, Math.ceil(l.length / 8)), 0)));
+  ws.getRow(92).height = ml ? Math.min(230, ml * 12.5 + 8) : 16.5;
+
+  /* ---- 실손 포함 계약 열: 파란 계열로 구분 ---- */
+  cols.forEach((k, i) => {
+    if (!k.silson) return;
+    for (let r = 2; r <= 92; r++) {
+      if (SPACER.has(r)) continue;
+      const cell = ws.getCell(COLS[i] + r), head = r <= 9;
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: head ? 'FFBDD7EE' : 'FFE3EEF9' } };
+    }
+  });
+
+  /* ---- 인쇄: A4 가로, 카테고리 단위 4장, 계약 6건 안팎마다 다음 세트 ---- */
   ws.pageSetup = Object.assign({}, ws.pageSetup, {
     paperSize: 9, orientation: 'landscape', fitToPage: false, scale: 85,
     horizontalCentered: true, verticalCentered: false, pageOrder: 'downThenOver',
-    margins: { left: 0.3, right: 0.3, top: 0.45, bottom: 0.45, header: 0.2, footer: 0.2 },
+    margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.45, header: 0.2, footer: 0.2 },
     printArea: `B2:${last}93`, printTitlesRow: '2:9', printTitlesColumn: 'B:I'
   });
-  const who = S.customer ? `${S.customer} 님 보장분석` : '보장분석';
-  ws.headerFooter = { oddHeader: `&L&B${who}&B&R인카다이렉트 로얄본부 · &D`, oddFooter: '&C&P / &N' };
+  ws.headerFooter = { oddHeader: '', oddFooter: '&L인카다이렉트 로얄본부&C&P / &N&R&D' };
   ws.rowBreaks = [];
   [34, 61, 85].forEach(r => ws.getRow(r).addPageBreak());
 }
