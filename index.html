@@ -175,8 +175,6 @@ td{padding:8px 10px;border-bottom:1px solid #F0EEE8;vertical-align:middle}
     <div class="nm" id="cNm">새 고객</div>
     <div class="st" id="cSt">저장되지 않음</div>
     <button class="sbtn gold" id="bBox">🔒 고객 보관함</button>
-    <button class="sbtn" id="bSave">고객 파일 저장</button>
-    <button class="sbtn" id="bOpen">고객 파일 열기</button>
     <button class="sbtn" id="bNew">새 고객 시작</button>
   </div>
   <div class="side-foot">고객 자료는 이 컴퓨터 안에서만 처리하며 어디에도 전송하지 않습니다.<br>로얄 보장분석 v1.0</div>
@@ -1102,7 +1100,7 @@ const unb64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i
 async function keyOf(pw, salt) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 210000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
 const clean = () => JSON.parse(JSON.stringify(S, (k, v) => (k === '_a' || k === 'k' || k === '_fill' || k === '_diff') ? undefined : v));
 async function saveFile() {
-  const r = await ask('고객 파일 저장', '비밀번호를 넣으면 파일을 암호화해요. 비밀번호를 잊으면 열 수 없으니 꼭 기억해 두세요. 비워 두면 암호화 없이 저장해요.', ['취소', '저장'], { type: 'password', ph: '비밀번호 (선택)' });
+  const r = await ask('고객 파일로 내보내기', '다른 PC로 옮기거나 백업할 때 써요. 비밀번호를 넣으면 파일을 암호화해요. 비밀번호를 잊으면 열 수 없으니 꼭 기억해 두세요. 비워 두면 암호화 없이 저장해요.', ['취소', '저장'], { type: 'password', ph: '비밀번호 (선택)' });
   if (r.i !== 1) return;
   let out;
   if (r.v) {
@@ -1111,7 +1109,7 @@ async function saveFile() {
     out = { app: 'royal-bojang', v: 1, enc: true, salt: b64(salt), iv: b64(iv), data: b64(ct) };
   } else out = { app: 'royal-bojang', v: 1, enc: false, data: clean() };
   saveBlob(new Blob([JSON.stringify(out)], { type: 'application/json' }), `${S.customer || '고객'}_${ds()}.royal`);
-  dirty = false; savedAt = today(); side(); toast('고객 파일을 저장했어요');
+  if (!boxKey) { dirty = false; savedAt = today(); } side(); toast('고객 파일로 내보냈어요');
 }
 async function openFile(f) {
   try {
@@ -1124,7 +1122,8 @@ async function openFile(f) {
       try { d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv) }, await keyOf(r.v, unb64(o.salt)), unb64(o.data)))); }
       catch (e) { toast('비밀번호가 맞지 않아요'); return; }
     }
-    S = Object.assign(blank(), d); sel = 0; dirty = false; savedAt = f.name; view = S.contracts.length ? 'sum' : 'reg'; render(); toast('고객 파일을 열었어요');
+    S = Object.assign(blank(), d); if (!S.id) S.id = uid(); sel = 0; dirty = false; savedAt = f.name; view = S.contracts.length ? 'dx' : 'reg'; render();
+    if (boxKey && S.contracts.length) { await boxSave(true); toast('파일을 가져와 보관함에 저장했어요'); } else toast('고객 파일을 열었어요');
   } catch (e) { toast('열지 못했어요: ' + (e.message || e)); }
 }
 async function newCustomer() {
@@ -1402,7 +1401,7 @@ function vBox() {
   if (!boxHas) return head + `<div class="card" style="max-width:560px"><b style="color:var(--navy)">보관함 만들기</b><p style="color:var(--mute);font-size:13px;margin:6px 0 12px">비밀번호는 <b>선택</b>이에요. 이 PC를 혼자 쓰면 비워 두고 만들어도 돼요. 다른 사람과 같이 쓰는 PC라면 비밀번호를 거는 걸 권해요. 비밀번호는 나중에 걸거나 풀 수 있어요.</p>
     <input class="inp" type="password" id="bxP1" placeholder="비밀번호 (선택, 4자 이상)" style="margin-bottom:8px"><input class="inp" type="password" id="bxP2" placeholder="비밀번호 확인" style="margin-bottom:12px"><button class="btn pri" data-a="bxCreate">보관함 만들기</button></div>`;
   if (!boxKey) return head + `<div class="card" style="max-width:520px"><b style="color:var(--navy)">보관함 열기</b><p style="color:var(--mute);font-size:13px;margin:6px 0 12px">30분 동안 쓰지 않으면 자동으로 잠겨요.</p>
-    <input class="inp" type="password" id="bxPw" placeholder="보관함 비밀번호" style="margin-bottom:12px"><div class="row"><button class="btn pri" data-a="bxUnlock">열기</button><span class="right"></span><button class="btn sm" data-a="bxReset" style="color:var(--mute)">비밀번호를 잊었어요</button></div></div>`;
+    <input class="inp" type="password" id="bxPw" placeholder="보관함 비밀번호" style="margin-bottom:12px"><div class="row"><button class="btn pri" data-a="bxUnlock">열기</button><span class="right"></span><button class="btn sm" data-a="bxReset" style="color:var(--mute)">비밀번호를 잊었어요</button></div></div><div style="margin-top:12px"><button class="btn sm" id="bOpen">보관함 없이 파일 가져오기</button></div>`;
   const now = new Date(); now.setHours(0, 0, 0, 0);
   const dd = s => { if (!s) return 9e9; const d = new Date(s.replace(/\./g, '-')); return Math.round((d - now) / 864e5); };
   const q = boxQ.trim(), list = boxIdx.filter(x => !q || x.name.includes(q));
@@ -1412,7 +1411,8 @@ function vBox() {
   ${boxOpenMode ? '<div class="note" style="margin-bottom:14px">비밀번호 없이 쓰는 중이에요. 이 PC의 이 브라우저를 쓰는 사람은 누구나 보관함을 볼 수 있어요.</div>' : ''}
   ${soon.length ? `<div class="card" style="margin-bottom:14px;border-color:#F0C9C2;background:#FFF8F6"><b style="color:var(--red)">30일 안에 연락할 고객 ${soon.length}명</b><div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px">${soon.map(x => `<button class="btn sm" data-bxo="${x.id}">${esc(x.name)} · ${esc(x.next.d.slice(5))} ${esc(x.next.k)}</button>`).join('')}</div></div>` : ''}
   <div class="card">${list.length ? `<table><thead><tr><th>고객</th><th class="num">계약 · 월 보험료</th><th>다음 연락</th><th>저장일</th><th></th></tr></thead><tbody>${list.map(row).join('')}</tbody></table>` : `<div class="empty" style="padding:30px 0">${q ? '검색 결과가 없어요.' : '아직 저장한 고객이 없어요. 분석을 마치면 자동으로 저장돼요.'}</div>`}</div>
-  <div class="note" style="margin-top:14px">보관함이 열려 있는 동안에는 분석 내용이 <b>자동으로 저장</b>돼요. 브라우저 기록을 지우면 보관함도 지워지니, 중요한 고객은 「고객 파일 저장」으로 따로 보관해 두세요. 주소(사이트)가 다르면 보관함도 따로예요.</div>`;
+  <div class="card" style="margin-top:14px"><div class="row"><div><b style="color:var(--navy)">백업 · 다른 PC로 옮기기</b><div style="color:var(--mute);font-size:12.5px;margin-top:3px">브라우저 기록을 지우면 보관함도 지워져요. 중요한 고객은 파일로 내보내 두고, 다른 PC에서는 가져오기로 불러오세요.</div></div><span class="right"></span>${S.contracts.length ? '<button class="btn sm" id="bSave">지금 고객 파일로 내보내기</button>' : ''}<button class="btn sm" id="bOpen">파일 가져오기</button></div></div>
+  <div class="note" style="margin-top:14px">보관함이 열려 있는 동안에는 분석 내용이 <b>자동으로 저장</b>돼요. 주소(사이트)가 다르면 보관함도 따로예요.</div>`;
 }
 
 /* ---------- 이벤트 ---------- */
