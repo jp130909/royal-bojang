@@ -941,6 +941,9 @@ function shortProd(p) {
   if (/운전자/.test(s)) return '운전자보험';
   if (/자동차보험/.test(s)) return '자동차보험';
   s = s.replace(/다이렉트/g, ' ').replace(/간편가입/g, '간편');
+  s = s.replace(/(\S*간편\S*?)Plus(?=\s|$)/g, '$1');                 /* 간편건강보험Plus → 간편 */
+  s = s.replace(/^\s*\S+종합보험\s+(?=\S)/, ' ');                     /* 가정종합보험 슬기로운… → 슬기로운… */
+  s = s.replace(/슬기로운\s+가정생활/, '슬기로운가정생활');
   const out = s.split(/\s+/).filter(Boolean).map(t => {
     let u = t.replace(/(건강|보장|종합)보험(?=[A-Za-zⅠ-Ⅹ]*$)/, '');
     if (u && u.replace(/[^가-힣A-Za-z0-9]/g, '').length <= 1 && u !== t) u = t.replace(/보험/, '');
