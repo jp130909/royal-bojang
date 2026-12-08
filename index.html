@@ -705,7 +705,7 @@ function ask(title, body, btns, input) {
 const blank = () => ({ app: 'royal-bojang', v: 1, id: uid(), plans: [], customer: '', birth: '', sang: '', age: null, gender: '', contact: '', planner: '', files: [], contracts: [], rec: {}, opinion: '', maskName: true });
 const needs = r => r.amt && r.k && !r.ov && r.k.how === '양식에 없음' && (/처음|확인/.test(r.k.why || '') || /^기타/.test(r.cl || ''));
 const MODE = 'main';
-const OTHER = MODE === 'plan' ? (location.hostname.endsWith('github.io') || location.protocol === 'file:' ? 'index.html' : '/bojang') : (location.hostname.endsWith('github.io') || location.protocol === 'file:' ? 'royal_plan.html' : '/royal_plan');
+const OTHER = MODE === 'plan' ? (location.hostname.endsWith('github.io') || location.protocol === 'file:' ? 'index.html' : '/bojang') : (location.hostname.endsWith('github.io') || location.protocol === 'file:' ? 'plan.html' : '/bojang/plan');
 let S = blank(), view = MODE === 'plan' ? 'cmp' : 'reg', sel = 0, dirty = false, filt = 'all', savedAt = '';
 const touch = () => { dirty = true; side(); if (typeof boxAuto === 'function') boxAuto(); };
 
