@@ -22,6 +22,8 @@ button{cursor:pointer}
 .brand img{width:48px;height:48px;border-radius:11px;box-shadow:0 0 0 1px rgba(201,162,74,.6)}
 .brand b{display:block;font-size:17px;letter-spacing:-.3px}
 .brand small{color:var(--gold2);font-size:11.5px}
+#nav .navlink{display:block;margin:14px 4px 0;padding:10px 12px;border-radius:10px;border:1px dashed rgba(231,207,142,.5);color:var(--gold2);text-decoration:none;font-size:13.5px}
+#nav .navlink:hover{background:rgba(255,255,255,.06)}
 #nav .ngrp{font-size:11px;color:#8E97B0;letter-spacing:1px;padding:6px 12px 6px}
 #nav button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:#C9D0E2;padding:11px 12px;border-radius:10px;text-align:left;font-size:14.5px;margin-bottom:3px}
 #nav button i{font-style:normal;width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:12px;font-weight:700}
@@ -172,8 +174,6 @@ td{padding:8px 10px;border-bottom:1px solid #F0EEE8;vertical-align:middle}
     <button data-v="call"><i>5</i>연락 명분</button>
     <button data-v="xl"><i>6</i>본부 양식<em>엑셀</em></button>
     <button data-v="rep"><i>7</i>고객 리포트</button>
-    <div class="ngrp" style="margin-top:14px">설계</div>
-    <button data-v="cmp"><i>⇄</i>설계안 비교<em id="nCmp"></em></button>
   </nav>
   <div class="cust">
     <div class="nm" id="cNm">새 고객</div>
@@ -704,7 +704,9 @@ function ask(title, body, btns, input) {
 /* ---------- 상태 ---------- */
 const blank = () => ({ app: 'royal-bojang', v: 1, id: uid(), plans: [], customer: '', birth: '', sang: '', age: null, gender: '', contact: '', planner: '', files: [], contracts: [], rec: {}, opinion: '', maskName: true });
 const needs = r => r.amt && r.k && !r.ov && r.k.how === '양식에 없음' && (/처음|확인/.test(r.k.why || '') || /^기타/.test(r.cl || ''));
-let S = blank(), view = 'reg', sel = 0, dirty = false, filt = 'all', savedAt = '';
+const MODE = 'main';
+const OTHER = MODE === 'plan' ? (location.hostname.endsWith('github.io') || location.protocol === 'file:' ? 'index.html' : '/bojang') : (location.hostname.endsWith('github.io') || location.protocol === 'file:' ? 'plan.html' : '/bojang/plan');
+let S = blank(), view = MODE === 'plan' ? 'cmp' : 'reg', sel = 0, dirty = false, filt = 'all', savedAt = '';
 const touch = () => { dirty = true; side(); if (typeof boxAuto === 'function') boxAuto(); };
 
 /* 계산: 계약마다 엔진 판정 + 본부 양식에서 고친 칸 */
@@ -821,16 +823,16 @@ function side() {
   $('cSt').textContent = (typeof boxKey !== 'undefined' && boxKey && boxSaved && !dirty) ? '보관함 자동 저장 · ' + boxSaved : dirty ? (typeof boxKey !== 'undefined' && boxKey ? '보관함에 저장 중…' : '저장 안 된 변경 있음') : (savedAt ? '저장됨 · ' + savedAt : '저장되지 않음');
   const bb = $('bBox'); if (bb) bb.textContent = (typeof boxKey !== 'undefined' && boxKey) ? `${boxOpenMode ? '📁' : '🔓'} 고객 보관함 (${boxIdx.length})` : '🔒 고객 보관함';
   const nc = $('nCmp'); if (nc) nc.textContent = (S.plans || []).length ? (S.plans.length + '개') : '';
-  $('nReg').textContent = S.contracts.length ? '계약 ' + S.contracts.length : '';
-  $('nRev').textContent = C.warn ? '확인 ' + C.warn : '';
+  if ($('nReg')) $('nReg').textContent = S.contracts.length ? '계약 ' + S.contracts.length : '';
+  if ($('nRev')) $('nRev').textContent = C.warn ? '확인 ' + C.warn : '';
   const lack = ITEMS.filter(it => ['no', 'low'].includes(judge(it.r).k)).length;
-  $('nSum').textContent = S.contracts.length ? '부족 ' + lack : '';
-  document.querySelectorAll('#nav button').forEach(b => { b.classList.toggle('on', b.dataset.v === view); b.disabled = !['reg', 'cmp'].includes(b.dataset.v) && !S.contracts.length; });
+  if ($('nSum')) $('nSum').textContent = S.contracts.length ? '부족 ' + lack : '';
+  document.querySelectorAll('#nav button').forEach(b => { b.classList.toggle('on', b.dataset.v === view); b.disabled = MODE === 'plan' ? (b.dataset.v === 'cmpd' && !(S.plans || []).length) : (b.dataset.v !== 'reg' && !S.contracts.length); });
 }
 function render() {
   side();
   const m = $('main');
-  m.innerHTML = ({ reg: vReg, rev: vRev, sum: vSum, dx: vDx, cmp: vCmp, call: vCall, xl: vXl, rep: vRep, box: vBox })[view]();
+  m.innerHTML = ({ reg: vReg, rev: vRev, sum: vSum, dx: vDx, cmp: vCmp, cmpd: vCmpD, call: vCall, xl: vXl, rep: vRep, box: vBox })[view]();
   if (view === 'xl') xlSums();
 }
 function go(v) { view = v; render(); $('main').scrollTop = 0; }
@@ -1194,7 +1196,7 @@ async function openFile(f) {
 }
 async function newCustomer() {
   if (dirty && (await ask('새 고객 시작', '저장하지 않은 변경이 있어요. 지금 고객 자료를 지우고 새로 시작할까요?', ['취소', '지우고 새로 시작'])) !== 1) return;
-  S = blank(); sel = 0; dirty = false; savedAt = ''; view = 'reg'; render();
+  S = blank(); sel = 0; dirty = false; savedAt = ''; view = MODE === 'plan' ? 'cmp' : 'reg'; render();
 }
 
 /* ===== 진단·보완 / 연락 명분 ===== */
@@ -1470,12 +1472,13 @@ function cmpSentences(rows) {
   if (S.contracts.length) { const base = lackWith(null); PS.forEach((p, i) => out.push(`기존 계약에 ${PL(i)}안을 더하면 부족·없음 칸이 ${base}개 → ${lackWith(p)}개가 돼요.`)); }
   return out;
 }
-function vCmp() {
+function vCmpD() { return vCmp('det'); }
+function vCmp(part) {
   const PS = S.plans || [];
   const drop = `<div class="drop" id="dropPlan" style="padding:26px 20px">${busy ? `<div class="busy" style="justify-content:center"><span class="spin"></span>${esc(busy)}</div>` : `<b style="font-size:16px">가입설계서(상품설명서 제안용) PDF를 끌어다 놓으세요</b><div style="color:var(--mute);margin-top:6px">2~3개를 한꺼번에 넣으면 나란히 비교해요 · <button class="btn sm pri" id="bPickPlan">파일 고르기</button></div>`}</div>`;
-  const head = `<div class="kick">설계</div><div class="row"><h1>설계안 비교</h1><span class="right"></span>${PS.length ? '<button class="btn" data-copy="cmpTxt">비교 결과 복사</button>' : ''}</div>
+  const head = `<div class="kick">STEP ${part === 'det' ? 2 : 1}</div><div class="row"><h1>${part === 'det' ? '특약별 비교' : '설계안 넣기 · 요약'}</h1><span class="right"></span>${PS.length ? '<button class="btn" data-copy="cmpTxt">비교 결과 복사</button>' : ''}${PS.length && part !== 'det' ? '<button class="btn pri" data-go="cmpd">특약별 비교 →</button>' : ''}</div>
   <p class="sub">매니저에게 받은 설계안을 넣으면 보험료·특약·조건·세부 지급금액 차이를 정리해요. 선택은 설계사가 해요. 지금은 <b>삼성생명 상품설명서(제안용)</b> 형식을 읽고, 다른 회사는 샘플이 모이는 대로 늘려 가요.</p>`;
-  if (!PS.length) return head + drop;
+  if (!PS.length) return part === 'det' ? head + '<div class="empty">먼저 「설계안 넣기」에서 설계서를 넣어 주세요.<br><br><button class="btn pri" data-go="cmp">설계안 넣기로</button></div>' : head + drop;
   const rows = compare(), sen = cmpSentences(rows);
   const sums = PS.map(planSummary);
   const cols = PS.map((P, i) => `<th style="text-align:center">${PL(i)}안${P.pick ? ' <span class="chip ok">진행</span>' : ''}<div style="font-weight:400;font-size:11.5px">${esc(P.insurer)}</div></th>`).join('');
@@ -1490,11 +1493,11 @@ function vCmp() {
   const cell = (x, i) => { const r = x.by[i]; if (!r) return '<td style="text-align:center;color:#bbb">없음</td>'; const other = PS.map((_, j) => x.by[j]).filter(Boolean).map(y => y.amt || 0); const big = PS.length > 1 && !x.only && (r.amt || 0) === Math.max(...other) && new Set(other).size > 1; return `<td style="text-align:center"><b style="${big ? 'color:var(--blue)' : ''}">${man(r.amt)}</b><div style="font-size:11px;color:var(--mute)">${fmt(r.prem)}원 · ${esc(r.term)}</div></td>`; };
   const note = x => x.only ? `<span class="chip warn">${PS.map((_, i) => x.by[i] ? PL(i) : '').filter(Boolean).join('·')}안에만</span>` : x.diffAmt ? '<span class="chip me">금액 다름</span>' : x.diffCond ? '<span class="chip me">조건 다름</span>' : '<span class="chip ok">같음</span>';
   const ridT = `<table class="rtab"><thead><tr><th>특약</th>${PS.map((_, i) => `<th style="text-align:center">${PL(i)}안</th>`).join('')}<th>비교</th></tr></thead><tbody>${rows.map(x => `<tr><td><b style="font-size:13px">${esc(x.name)}</b><div style="font-size:11px;color:var(--mute)">${esc(x.row < 999 && IT[x.row] ? IT[x.row].cat + ' · ' + IT[x.row].n : '본부 양식 밖')}${x.conds.some(c => c.length) ? ' · ' + esc([...new Set([].concat(...x.conds))].join(' · ')) : ''}</div>${x.det.length ? `<details style="margin-top:4px"><summary style="cursor:pointer;font-size:12px;color:var(--navy)">세부 지급금액 차이 ${x.det.length}개</summary><table style="font-size:12px;margin-top:4px">${x.det.map(d => `<tr><td style="padding:3px 6px">${esc(d.label)}</td>${d.v.map(v => `<td style="padding:3px 6px;text-align:right">${v == null ? '-' : man(v)}</td>`).join('')}</tr>`).join('')}</table></details>` : ''}</td>${PS.map((_, i) => cell(x, i)).join('')}<td>${note(x)}</td></tr>`).join('')}</tbody></table>`;
-  return head + drop + `<div class="card" style="margin-top:16px">${sumT}</div>
-  ${sen.length ? `<div class="card" style="margin-top:14px;border-left:4px solid var(--gold);border-radius:0 12px 12px 0"><b style="color:var(--navy)">비교 정리</b><ul style="margin:8px 0 0;padding-left:18px;line-height:1.8;font-size:13.5px">${sen.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
-  <div class="card" style="margin-top:14px"><b style="color:var(--navy)">특약별 비교</b><div style="font-size:12px;color:var(--mute);margin:4px 0 8px">파란 숫자는 같은 특약 중 금액이 큰 쪽이에요. 가입금액(만원) 아래는 특약 보험료와 보험기간이에요.</div>${ridT}</div>
-  <textarea id="cmpTxt" hidden>${esc(cmpText(rows, sen))}</textarea>
+  const tail = `<textarea id="cmpTxt" hidden>${esc(cmpText(rows, sen))}</textarea>
   <div class="note" style="margin-top:14px">설계서는 회사가 제공한 요약본이라 실제 보장은 약관과 청약서 기준이에요. 읽은 값이 설계서와 다르면 알려 주세요.</div>`;
+  if (part !== 'det') return head + drop + `<div class="card" style="margin-top:16px">${sumT}</div>
+  ${sen.length ? `<div class="card" style="margin-top:14px;border-left:4px solid var(--gold);border-radius:0 12px 12px 0"><b style="color:var(--navy)">비교 정리</b><ul style="margin:8px 0 0;padding-left:18px;line-height:1.8;font-size:13.5px">${sen.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}` + tail;
+  return head + `<div class="card" style="margin-top:4px"><div class="row" style="gap:8px;margin-bottom:6px">${PS.map((P, i) => `<span class="chip">${PL(i)}안 · ${esc(P.insurer)} · 월 ${fmt(P.premium)}원</span>`).join('')}</div><div style="font-size:12px;color:var(--mute);margin:4px 0 8px">파란 숫자는 같은 특약 중 금액이 큰 쪽이에요. 가입금액(만원) 아래는 특약 보험료와 보험기간이에요.</div>${ridT}</div>` + tail;
 }
 function cmpText(rows, sen) {
   const PS = S.plans || [];
@@ -1589,7 +1592,7 @@ async function boxUnlock(pw) {
 }
 function boxLock() { if (boxOpenMode) return; boxKey = null; boxIdx = []; if (view === 'box') render(); side(); }
 async function boxSave(quiet) {
-  if (!boxKey || !S.contracts.length) return;
+  if (!boxKey || (!S.contracts.length && !(S.plans || []).length)) return;
   if (!S.id) S.id = uid();
   calc();
   let next = null; try { const e = events()[0]; if (e) next = { d: ymd(e.d), k: e.k, who: e.who }; } catch (e) { }
@@ -1604,7 +1607,7 @@ async function boxOpen(id) {
   const rec = await IDB.get('c:' + id); if (!rec) { toast('보관함에서 찾지 못했어요'); return; }
   if (dirty && S.contracts.length && S.id !== id && (await ask('다른 고객 열기', '지금 고객에 저장하지 않은 변경이 있어요. 그래도 열까요?', ['취소', '열기'])) !== 1) return;
   S = Object.assign(blank(), await decJ(rec)); if (!S.id) S.id = id;
-  sel = 0; dirty = false; savedAt = '보관함'; boxSaved = ''; view = 'dx'; render(); toast(`${S.customer || '고객'} 님을 불러왔어요`);
+  sel = 0; dirty = false; savedAt = '보관함'; boxSaved = ''; view = MODE === 'plan' ? 'cmp' : (S.contracts.length ? 'dx' : 'reg'); render(); toast(`${S.customer || '고객'} 님을 불러왔어요`);
 }
 async function boxDelete(id) {
   const m = boxIdx.find(x => x.id === id);
@@ -1617,7 +1620,7 @@ async function boxReset() {
 }
 /* 자동 저장(변경 1.5초 뒤)과 30분 미사용 시 자동 잠금 */
 let boxT;
-function boxAuto() { if (!boxKey || !S.contracts.length) return; clearTimeout(boxT); boxT = setTimeout(() => boxSave(true).catch(() => { }), 1500); }
+function boxAuto() { if (!boxKey || (!S.contracts.length && !(S.plans || []).length)) return; clearTimeout(boxT); boxT = setTimeout(() => boxSave(true).catch(() => { }), 1500); }
 ['click', 'keydown', 'input'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, true));
 setInterval(() => { if (boxKey && !boxOpenMode && Date.now() - lastAct > 30 * 60 * 1000) { boxLock(); toast('30분 동안 사용하지 않아 보관함을 잠갔어요'); } }, 60 * 1000);
 
@@ -1729,6 +1732,15 @@ function soft() { if (down) pend = true; else render(); }
 document.addEventListener('pointerdown', () => { down = true; }, true);
 document.addEventListener('pointerup', () => { down = false; setTimeout(() => { if (pend) { pend = false; render(); } }, 0); }, true);
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+(function () {
+  const nav = $('nav'), brand = document.querySelector('.brand b');
+  if (MODE === 'plan') {
+    document.title = '로얄 설계비교';
+    if (brand) brand.textContent = '로얄 설계비교';
+    const sf = document.querySelector('.side-foot'); if (sf) sf.innerHTML = sf.innerHTML.replace('로얄 보장분석 v1.0', '로얄 설계비교 v1.0');
+    nav.innerHTML = `<div class="ngrp">설계안 비교</div><button data-v="cmp"><i>1</i>설계안 넣기 · 요약<em id="nCmp"></em></button><button data-v="cmpd"><i>2</i>특약별 비교</button><a class="navlink" href="${OTHER}">📊 로얄 보장분석으로</a>`;
+  } else nav.insertAdjacentHTML('beforeend', `<a class="navlink" href="${OTHER}">⇄ 로얄 설계비교로</a>`);
+})();
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'bxPw') { const b = document.querySelector('[data-a=bxUnlock]'); if (b) b.click(); } });
 boxCheck();
 window.ROYAL = { get S() { return S; }, calc: () => calc() };
