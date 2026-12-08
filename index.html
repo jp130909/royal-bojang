@@ -952,6 +952,8 @@ function shortProd(p) {
   return out || s;
 }
 
+/* 템플릿 셀들은 서식 객체를 서로 공유하므로, 고치기 전에 셀마다 복제한다 (안 하면 다른 칸까지 같이 바뀜) */
+function own(cell) { cell.style = JSON.parse(JSON.stringify(cell.style || {})); return cell; }
 const SPACER = new Set([7, 15, 20, 25, 35, 42, 48, 62, 69, 74, 79, 86, 89]);
 function fillSheet(ws) {
   const cols = C.cols.slice(0, 15), n = cols.length, last = COLS[Math.max(0, n - 1)];
@@ -975,7 +977,7 @@ function fillSheet(ws) {
     ITEMS.forEach(it => {
       const v = k.values[it.r]; if (v == null || v === '') return;
       const cell = ws.getCell(col + it.r); cell.value = Number(v);
-      if (k.silson && it.r >= 16 && it.r <= 19) cell.numFmt = `"${k.silson.kind}${k.silson.gen} "#,##0`;
+      if (k.silson && it.r >= 16 && it.r <= 19) own(cell).numFmt = `"${k.silson.kind}${k.silson.gen} "#,##0`;
     });
     if (k.memo) ws.getCell(col + '92').value = k.memo;
   });
@@ -986,7 +988,7 @@ function fillSheet(ws) {
     let s = 0; cols.forEach(k => { s += Number(k.values[it.r]) || 0; });
     ws.getCell('G' + it.r).value = { formula: `SUM(K${it.r}:${last}${it.r})`, result: s };
     ws.getCell('I' + it.r).value = { formula: `G${it.r}-E${it.r}`, result: s - rec };
-    ws.getCell('I' + it.r).numFmt = '[Blue]▲#,##0;[Red]▼#,##0;"—"';
+    own(ws.getCell('I' + it.r)).numFmt = '[Blue]▲#,##0;[Red]▼#,##0;"—"';
   });
   ws.getCell('E93').value = { formula: `SUM(K4:${last}4)`, result: ptot };
   ws.getCell('B92').value = '비고';
@@ -1000,7 +1002,7 @@ function fillSheet(ws) {
   const lastIdx = 10 + Math.max(n, 5);   /* K=11번째 열 */
   for (let r = 2; r <= 93; r++) {
     for (let c = 2; c <= lastIdx; c++) {
-      const cell = ws.getRow(r).getCell(c);
+      const cell = own(ws.getRow(r).getCell(c));
       const memo = r === 92 && c >= 11;
       cell.font = Object.assign({}, cell.font || {}, { name: '맑은 고딕', size: memo ? 9 : 10 });
       cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: memo, shrinkToFit: false };
@@ -1018,7 +1020,7 @@ function fillSheet(ws) {
     if (!k.silson) return;
     for (let r = 2; r <= 92; r++) {
       if (SPACER.has(r)) continue;
-      const cell = ws.getCell(COLS[i] + r), head = r <= 9;
+      const cell = own(ws.getCell(COLS[i] + r)), head = r <= 9;
       cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: head ? 'FFBDD7EE' : 'FFE3EEF9' } };
     }
   });
