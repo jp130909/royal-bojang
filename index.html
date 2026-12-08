@@ -954,6 +954,12 @@ function shortProd(p) {
 
 /* 템플릿 셀들은 서식 객체를 서로 공유하므로, 고치기 전에 셀마다 복제한다 (안 하면 다른 칸까지 같이 바뀜) */
 function own(cell) { cell.style = JSON.parse(JSON.stringify(cell.style || {})); return cell; }
+/* 인쇄 배율: 엑셀(맑은 고딕) 기준 글자폭 8px로 계산해 계약 6건까지 한 장 가로에 들어가게, 세로는 가장 긴 장이 넘치지 않게 92% 이하 */
+function printScale(k) {
+  const chars = 12.5 + 30.3 + 1.1 + 9 + 1.1 + 10.4 + 1.1 + 11.1 + 1.1 + Math.max(k, 1) * 14;
+  const pt = (chars * 8 + 10) * 0.75, avail = (11.69 - 0.6) * 72 - 12;
+  return Math.max(60, Math.min(92, Math.floor(avail / pt * 100)));
+}
 const SPACER = new Set([7, 15, 20, 25, 35, 42, 48, 62, 69, 74, 79, 86, 89]);
 function fillSheet(ws) {
   const cols = C.cols.slice(0, 15), n = cols.length, last = COLS[Math.max(0, n - 1)];
@@ -1022,7 +1028,7 @@ function fillSheet(ws) {
 
   /* ---- 인쇄: A4 가로, 카테고리 단위 4장, 계약 6건 안팎마다 다음 세트 ---- */
   ws.pageSetup = Object.assign({}, ws.pageSetup, {
-    paperSize: 9, orientation: 'landscape', fitToPage: false, scale: 85,
+    paperSize: 9, orientation: 'landscape', fitToPage: false, scale: printScale(Math.min(n, 6)),
     horizontalCentered: true, verticalCentered: false, pageOrder: 'downThenOver',
     margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.45, header: 0.2, footer: 0.2 },
     printArea: `B$2:${last}$93`, printTitlesRow: '2:9', printTitlesColumn: 'B:I'
