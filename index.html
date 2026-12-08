@@ -977,7 +977,6 @@ function fillSheet(ws) {
     ITEMS.forEach(it => {
       const v = k.values[it.r]; if (v == null || v === '') return;
       const cell = ws.getCell(col + it.r); cell.value = Number(v);
-      if (k.silson && it.r >= 16 && it.r <= 19) own(cell).numFmt = `"${k.silson.kind}${k.silson.gen} "#,##0`;
     });
     if (k.memo) ws.getCell(col + '92').value = k.memo;
   });
@@ -1015,14 +1014,10 @@ function fillSheet(ws) {
   const ml = Math.max(0, ...cols.map(k => (k.memo || '').split('\n').reduce((a, l) => a + Math.max(1, Math.ceil(l.length / 8)), 0)));
   ws.getRow(92).height = ml ? Math.min(230, ml * 12.5 + 8) : 16.5;
 
-  /* ---- 실손 포함 계약 열: 파란 계열로 구분 ---- */
+  /* ---- 실손 계약의 실손의료비 칸(16~19행)만 파란색 ---- */
   cols.forEach((k, i) => {
     if (!k.silson) return;
-    for (let r = 2; r <= 92; r++) {
-      if (SPACER.has(r)) continue;
-      const cell = own(ws.getCell(COLS[i] + r)), head = r <= 9;
-      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: head ? 'FFBDD7EE' : 'FFE3EEF9' } };
-    }
+    for (let r = 16; r <= 19; r++) own(ws.getCell(COLS[i] + r)).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDDEBF7' } };
   });
 
   /* ---- 인쇄: A4 가로, 카테고리 단위 4장, 계약 6건 안팎마다 다음 세트 ---- */
