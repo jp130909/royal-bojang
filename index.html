@@ -1025,9 +1025,11 @@ function fillSheet(ws) {
     paperSize: 9, orientation: 'landscape', fitToPage: false, scale: 85,
     horizontalCentered: true, verticalCentered: false, pageOrder: 'downThenOver',
     margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.45, header: 0.2, footer: 0.2 },
-    printArea: `B2:${last}93`, printTitlesRow: '2:9', printTitlesColumn: 'B:I'
+    printArea: `B$2:${last}$93`, printTitlesRow: '2:9', printTitlesColumn: 'B:I'
   });
   ws.headerFooter = { oddHeader: '', oddFooter: '&L인카다이렉트 로얄본부&C&P / &N&R&D' };
+  /* 파일을 열면 바로 '페이지 나누기 미리보기'로 4장 구성이 보이게 */
+  ws.views = [{ state: 'normal', style: 'pageBreakPreview', zoomScale: 70, zoomScaleNormal: 100, showGridLines: false }];
   ws.rowBreaks = [];
   [34, 61, 85].forEach(r => ws.getRow(r).addPageBreak());
 }
