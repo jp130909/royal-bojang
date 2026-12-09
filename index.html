@@ -503,7 +503,7 @@ function pgHeaders(L0) {
     const near = L.filter(m => m === l || (Math.abs(m.y - l.y) <= 14 && m.it.every(o => !/\d/.test(o.s))));
     const H = [].concat(...near.map(m => m.it)).map(o => ({ o, t: o.s.replace(/\s/g, '') }));
     const amts = H.filter(h => PG_H.amt.test(h.t)); if (!amts.length) return;
-    if (H.some(h => /보장내용|보장상세|지급사유|보상내용|보험금지급|상세내용/.test(h.t))) return;   /* 보장내용이 붙은 상세표는 건너뜀 */
+    const dh = H.filter(h => /보장\(?보상\)?내용|보장내용|보장상세|지급사유|보상내용|보험금지급|상세내용/.test(h.t)).sort((a, b) => b.o.x - a.o.x)[0];   /* 보장내용이 붙은 상세표 */
     if (out.some(h => Math.abs(h.y - l.y) <= 14)) return;
     const unitOf = h => { const u = (h.t.match(/\((만|만원|원|천원)\)/) || [])[1] || (H.some(z => /^\((만|만원)\)$/.test(z.t) && Math.abs(pgCx(z.o) - pgCx(h.o)) < 40) ? '만' : ''); return u === '만' || u === '만원' ? 1e4 : u === '천원' ? 1e3 : 1; };
     amts.sort((a, b) => a.o.x - b.o.x).forEach((a, k) => {
@@ -515,13 +515,20 @@ function pgHeaders(L0) {
       for (let q = cols.length - 1; q >= 0; q--) if (cols[q].cx < a.o.x - 20) cols.splice(q, 1);
       const nm = inSeg.find(h => PG_H.name.test(h.t) && h.o.x < a.o.x);
       const left = a.o.x - 40;
-      out.push({ y: Math.min(...near.map(m => m.y)), top: l.y, cols, left, lo: lo < 0 ? (nm ? Math.min(nm.o.x, 0) : -1) : lo, hi, unit: unitOf(a) });
+      let detail = false, dx0 = null, dx1 = null;
+      if (dh) {
+        detail = true;
+        const nmLeft = H.filter(h => h !== dh && PG_H.name.test(h.t) && h.o.x < dh.o.x);
+        if (dh.o.x > a.o.x) { dx0 = a.o.x + 200 > 1e4 ? 0 : Math.max(...cols.map(c => c.cx)) + 25; dx1 = 1e4; }
+        else if (!/및/.test(dh.t) && nmLeft.length) { dx0 = dh.o.x - 15; dx1 = a.o.x - 40; }
+      }
+      out.push({ y: Math.min(...near.map(m => m.y)), top: l.y, cols, left: dx0 != null && dx1 < 1e4 ? dx0 : left, lo: lo < 0 ? (nm ? Math.min(nm.o.x, 0) : -1) : lo, hi, unit: unitOf(a), detail, dx0, dx1 });
     });
   });
   return out;
 }
 const PG_STOP = /합\s*계|^※|^■|^주의사항|^\*|^보장보험료|^갱신보험료|보험료\s*납입\s*면제\s*안내|특정부위|부담보/;
-const PG_MARK = /^(┖|└|ㄴ\s|\[\d+(-\d+)?\]|\d{1,3}(?=\s|[가-힣(\[])|\(무\)|\(갱\)|주\s*보\s*험|주계약|기본계약|선택계약)/;
+const PG_MARK = /^(┖|└|ㄴ\s|\[\d+(-\d+)?\]|\d{1,3}(?=\s|[(\[]|(?![일회년세개월종시만천억원대차급분주])[가-힣])|\(무\)|\(갱\)|주\s*보\s*험|주계약|기본계약|선택계약)/;
 const pgBal = s => (s.split('(').length - s.split(')').length) + (s.split('[').length - s.split(']').length);
 /* 글자 하나씩 찍힌 PDF(미래에셋 등)는 붙어 있는 글자를 낱말로 합친다 */
 function pgJoin(its) {
@@ -530,13 +537,50 @@ function pgJoin(its) {
   pgLines(its).forEach(l => { let cur = null; l.it.forEach(o => { const w = o.w || o.s.length * 7; if (cur && o.x - cur.r < 6) { cur.s += (o.x - cur.r > 1.8 ? ' ' : '') + o.s; cur.r = o.x + w; cur.w = cur.r - cur.x; } else { cur = { x: o.x, y: o.y, s: o.s, w, r: o.x + w }; out.push(cur); } }); });
   return out;
 }
+/* 보장내용 상세표: 특약마다 (가입금액, 보험료, 설명글) */
+function covBlocks(h, body) {
+  const bl = []; let cur = null; const desc = [];
+  const sep = h.dx0 != null;
+  /* 금액과 보험료가 몇 pt 어긋나 다른 줄로 잡힌 경우: 값만 있는 줄을 바로 위 줄에 붙인다 */
+  const B2 = [];
+  body.forEach(l => { const p = B2[B2.length - 1]; const onlyVal = l.it.every(o => o.x >= h.left && !(sep && o.x >= h.dx0 && o.x < h.dx1)); if (p && onlyVal && Math.abs(p.y - l.y) < 6) p.it = p.it.concat(l.it); else B2.push({ y: l.y, it: l.it.slice() }); });
+  body = B2;
+  for (const l of body) {
+    const all = l.it.map(o => o.s).join(' ');
+    if (/합\s*계/.test(all) && bl.some(b => b.val)) break;
+    const inDesc = o => sep && o.x >= h.dx0 && o.x < h.dx1;
+    const dIt = l.it.filter(inDesc), rest = l.it.filter(o => !inDesc(o));
+    const nameIt = rest.filter(o => o.x < h.left), valIt = rest.filter(o => o.x >= h.left);
+    const nameT = nameIt.map(o => o.s).join(' ').trim();
+    const pick = { amt: null, prem: null }, extra = [];
+    valIt.forEach(o => { const c = h.cols.reduce((b, c) => Math.abs(c.cx - pgCx(o)) < Math.abs(b.cx - pgCx(o)) ? c : b), d = Math.abs(c.cx - pgCx(o)); if (c.k === 'skip' || c.k === 'term' || d > 60) { if (d > 60) extra.push(o.s); return; } if (!pick[c.k] || d < pick[c.k].d) pick[c.k] = { d, s: o.s }; });
+    const amt = pick.amt ? pgWon(pick.amt.s, h.unit) : null, prem = pick.prem ? pgWon(pick.prem.s, 1) : null;
+    const isVal = (amt != null || (pick.amt && /안내참조|별도/.test(pick.amt.s))) && prem != null;
+    if (dIt.length || (sep && extra.length)) desc.push({ y: l.y, t: dIt.map(o => o.s).concat(sep ? extra : []).join(' ') });
+    if (isVal) {
+      if (!cur || cur.val) { cur = { text: '', val: null }; bl.push(cur); }
+      cur.val = { amt, prem: prem || 0 }; cur.vy = l.y; if (nameT && !sep) cur.text += ' ' + nameT; if (!sep && extra.length) cur.text += ' ' + extra.join(' ');
+    } else if (!sep && nameT) {
+      if (PG_MARK.test(nameT) && /[가-힣]/.test(nameT) && (!cur || cur.val)) { cur = { text: nameT, val: null }; bl.push(cur); }
+      else if (cur) cur.text += ' ' + nameT; else { cur = { text: nameT, val: null }; bl.push(cur); }
+      if (extra.length) cur.text += ' ' + extra.join(' ');
+    } else if (sep && nameT && cur) cur.name2 = (cur.name2 || '') + nameT;
+  }
+  if (sep) {   /* 설명글을 문단으로 묶고(줄 간격·'피보험자가'로 시작), 금액 줄이 걸치는 문단에 붙인다 */
+    const par = []; let pc = null, py = null;
+    desc.filter(d => d.t.trim()).forEach(d => { if (!pc || py - d.y > 16 || /^(피보험자가|보험기간\s*중)/.test(d.t.trim())) { pc = { top: d.y, bot: d.y, t: [] }; par.push(pc); } pc.t.push(d.t); pc.bot = d.y; py = d.y; });
+    par.forEach(p => { const mid = (p.top + p.bot) / 2; const b = bl.filter(b => b.val).reduce((a, b) => { const inA = a && a.vy <= p.top + 4 && a.vy >= p.bot - 4, inB = b.vy <= p.top + 4 && b.vy >= p.bot - 4; if (!a) return b; if (inB !== inA) return inB ? b : a; return Math.abs(b.vy - mid) < Math.abs(a.vy - mid) ? b : a; }, null); if (b) b.text += ' ' + p.t.join(' '); });
+  }
+  return bl.filter(b => b.val && b.text.trim()).map(b => ({ amt: b.val.amt != null ? Math.round(b.val.amt / 100) / 100 : null, prem: b.val.prem, text: b.text.replace(/\s+/g, ' ').trim() }));
+}
 function planGeneric(pages) {
-  const out = [];
+  const out = [], covs = [];
   pages.map(pgJoin).forEach(its => {
     const L = pgLines(its), HS = pgHeaders(L);
     HS.forEach((h, hk) => {
       const nextY = Math.max(-1, ...HS.filter(z => z.y < h.y - 5 && z.lo < h.hi && z.hi > h.lo).map(z => z.top + 14));
       const body = L.filter(l => l.y < h.y - 2 && l.y > nextY).map(l => ({ y: l.y, it: l.it.filter(o => pgCx(o) > h.lo && pgCx(o) < h.hi) })).filter(l => l.it.length);
+      if (h.detail) { covBlocks(h, body).forEach(b => covs.push(b)); return; }
       let blocks = [], cur = null, lastY = h.y; const orph = [];
       for (const l of body) {
         const nameIt = l.it.filter(o => o.x < h.left), valIt = l.it.filter(o => o.x >= h.left);
@@ -581,7 +625,65 @@ function planGeneric(pages) {
   out.forEach(r => { const k = r.nm.replace(/\s/g, '') + '|' + r.amt + '|' + r.prem; if (seen.has(k)) return; seen.add(k); R.push(r); });
   /* 요약표 다음에 나오는 상세표(이름이 더 긴 같은 특약)는 버린다 */
   const core = n => n.replace(/\s/g, '').replace(/^\d+(세|년)만기\d+(세|년)납/, '').replace(/^(\([^()]*\))+/, '').replace(/^(선택특약|기본계약|주계약\s*및\s*특약)/, '').replace(/^\((무|갱)\)|^무배당/g, '').replace(/^주계약/, '주보험').slice(0, 3);
-  return R.filter((r, i) => !R.some((q, j) => j < i && q.amt === r.amt && (q.prem === r.prem || !r.prem) && q.prem && core(q.nm) === core(r.nm)));
+  const RR = R.filter((r, i) => !R.some((q, j) => j < i && q.amt === r.amt && (q.prem === r.prem || !r.prem) && q.prem && core(q.nm) === core(r.nm)));
+  /* 상세표의 설명글을 같은 금액·보험료 특약에 붙인다 */
+  RR.forEach(r => { const c = covs.filter(c => c.amt === r.amt && c.prem === r.prem && r.prem); if (c.length) r.covText = c.sort((a, b) => b.text.length - a.text.length)[0].text; });
+  return RR;
+}
+/* ===== 보장내용(지급사유) 뽑기 + 핵심 조건 규칙 추출 (AI 없음) ===== */
+function covText(pages) {
+  /* 페이지별 줄 → 한 덩어리 글. 머리말·꼬리말(쪽번호, 영업담당자 등)은 대략 걸러냄 */
+  return pages.map(its => pgLines(pgJoin(its)).map(l => l.t).filter(t => !/^\s*(page\s*:|\d+\s*\/\s*\d+$)|영업담당자|고객콜센터|www\.|발행정보|준법감시/.test(t)).join('\n')).join('\n');
+}
+function covStrip(txt) { const map = [], out = []; for (let i = 0; i < txt.length; i++) { if (!/\s/.test(txt[i])) { out.push(txt[i]); map.push(i); } } return { s: out.join(''), map }; }
+const covName = nm => String(nm || '').replace(/\s/g, '');
+function covTerms(t) {
+  const c = [], add = (k, v) => { if (v && !c.some(x => x.k === k && x.v === v)) c.push({ k, v }); };
+  const s = t.replace(/\s+/g, ' ');
+  let m;
+  const red = s.match(/(\d)\s*년\s*미만[^.※]{0,60}?(\d{2})\s*%/); if (red) add('감액', `${red[1]}년 미만 ${red[2]}%`);
+  if (/(감액\s*없|삭감\s*없|감액없음|삭감없음)/.test(s)) add('감액', '감액 없음');
+  m = s.match(/(\d{2,3})\s*일\s*(?:이\s*지난\s*날의\s*다음날|면책|간\s*보장\s*제외)/); if (m) add('면책', `${m[1]}일 면책`);
+  if (/최초\s*1\s*회(?:에\s*한|한)/.test(s)) add('횟수', '최초 1회');
+  else if (/연간\s*1\s*회/.test(s)) add('횟수', '연간 1회');
+  else if (/(매회|수술\s*1회당|1회당|사고당)/.test(s)) add('횟수', '매회');
+  m = s.match(/1회\s*입원당\s*(\d{2,3})\s*일\s*한도/); if (m) add('한도', `1회 입원당 ${m[1]}일`);
+  m = s.match(/연간\s*([\d,]+\s*(?:억|천만|백만|만)?\s*원?)\s*한도/); if (m) add('한도', `연간 ${m[1].replace(/\s/g, '')} 한도`);
+  if (/상급종합병원/.test(s)) add('병원', '상급종합병원');
+  else if (/종합병원/.test(s)) add('병원', '종합병원');
+  if (/요양병원[”"’']?\s*(?:을|은|를)?\s*제외|요양\s*[,·]\s*정신|요양병원[”"’']?\s*,\s*[“"‘']?정신병원/.test(s)) add('병원', '요양병원 제외');
+  if (/비급여/.test(s)) add('급여', '비급여 포함'); else if (/급여/.test(s) && /치료|의료비|수술/.test(s)) add('급여', '급여만');
+  m = s.match(/1일당\s*(\d)\s*시간\s*이상/); if (m) add('조건', `1일 ${m[1]}시간 이상 간병`);
+  m = s.match(/간병인\s*사용금액\s*(\d+)\s*만원\s*미만[^.]*?(\d{2})\s*%/); if (m) add('조건', `간병비 ${m[1]}만원 미만이면 ${m[2]}%`);
+  /* 대상 질병 코드 범위 */
+  const s2 = s.replace(/발행번호\S*\s*:?\s*\S+/g, ''); const kcd = [...new Set((s2.match(/(?<![A-Za-z0-9])[A-Z]\d{2}(?:\.\d)?\s*[~∼\-]\s*[A-Z]?\d{2}(?:\.\d)?(?![\d\-])|(?<![A-Za-z0-9])[A-Z]\d{2}(?:\.\d)?(?![\d\-])/g) || []).map(x => x.replace(/\s/g, '').replace('∼', '~').replace('-', '~')))].filter(x => !/^[A-Z]\d{2}$/.test(x) || true);
+  if (kcd.length && kcd.length <= 12 && (kcd.some(k => /~/.test(k)) || kcd.length >= 3)) add('대상', kcd.join(', '));
+  return c;
+}
+function planCoverage(pages, riders) {
+  if (!riders || !riders.length) return;
+  const txt = covText(pages), st = covStrip(txt);
+  const keys = riders.map(r => covName(r.nm).replace(/^\((무|갱)\)/, ''));
+  riders.forEach((r, i) => {
+    if (r.covText) { r.cov = r.covText.slice(0, 700); r.terms = covTerms(r.covText); return; }
+    const k = keys[i]; if (k.length < 4) return;
+    let pos = -1, from = 0, best = null, bestEnd = 0, bestLen = 0;
+    const others = keys.filter((k2, j) => j !== i && k2.length >= 4 && !k.startsWith(k2) && !k2.startsWith(k));
+    while ((pos = st.s.indexOf(k, from)) >= 0) {
+      from = pos + 1;
+      let end = Math.min(st.s.length, pos + k.length + 900);
+      others.forEach(k2 => { const p = st.s.indexOf(k2, pos + k.length); if (p > 0 && p < end) end = p; });
+      const win = st.s.slice(pos + k.length, end);
+      const score = /지급/.test(win) ? win.length : 0;
+      if (score > bestLen) { bestLen = score; best = pos; bestEnd = end; }
+    }
+    if (best == null || bestLen < 30) return;
+    const end = bestEnd;
+    const a = st.map[best], b = st.map[Math.min(end, st.map.length - 1)] || txt.length;
+    const raw = txt.slice(a, b).replace(/\n+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+    r.cov = raw.slice(0, 700);
+    r.terms = covTerms(raw.slice(k.length));
+  });
 }
 /* ===== 가입설계서(상품설명서 제안용) 읽기 =====
    1차: 삼성생명 「상품설명서(제안용)」 형식 — [계약사항] 표 + 보장내용(급부별 지급금액)
@@ -640,6 +742,7 @@ function planParse(pages, fileName) {
     });
   });
   if (!P.riders.length) planGenericMeta(pages, P);
+  try { planCoverage(pages, P.riders); } catch (e) { }
   return P;
 }
 /* 삼성 형식이 아니면: 공통 표 읽기 + 회사·상품·피보험자 찾기 */
@@ -1626,6 +1729,14 @@ function compare() {
     x.diffAmt = !x.only && new Set(amts.map(a => a ?? -1)).size > 1;
     x.conds = have.map(r => r ? riderConds(r.nm, r.term) : []);
     x.diffCond = !x.only && new Set(x.conds.map(c => c.join('|'))).size > 1;
+    /* 보장 내용(지급사유 글)에서 뽑은 조건 비교 — 양쪽 모두 글이 있을 때만 */
+    x.tdiff = []; x.hasCov = have.some(r => r && r.cov);
+    const tm = have.map(r => { if (!r || !r.cov) return null; const m = {}; (r.terms || []).forEach(t => { (m[t.k] = m[t.k] || []).push(t.v); }); return m; });
+    if (!x.only && tm.filter(Boolean).length >= 2) {
+      const ks = [...new Set([].concat(...tm.filter(Boolean).map(m => Object.keys(m))))];
+      ks.forEach(k => { const strong = /감액|면책/.test(k); const v = tm.map(m => m ? (m[k] || []).join(' · ') || (strong ? '언급 없음' : null) : null); const got = v.filter(a => a != null); if (got.length >= 2 && new Set(got).size > 1) x.tdiff.push({ k, v }); });
+    }
+    if (x.tdiff.length) x.diffCond = true;
     /* 세부 지급금액 차이 */
     x.det = [];
     if (!x.only && PS.length > 1) {
@@ -1666,10 +1777,28 @@ function cmpSentences(rows) {   /* 복사용 짧은 줄 */
   o.price.forEach(p => out.push(`보험료: ${PL(p.i)}안이 ${PL(o.cheap)}안보다 월 ${fmt(p.d)}원 더 비쌈 (+${p.pct}%)`));
   o.only.forEach(g => { out.push(`${PL(g.i)}안에만 있는 특약`); g.list.forEach(x => out.push(`  · ${x.sn} ${amtTxt(x.by[g.i])}`)); });
   if (o.amt.length) { out.push('금액이 다른 특약'); o.amt.forEach(x => out.push(`  · ${x.sn}  ${PS.map((_, i) => PL(i) + ' ' + amtTxt(x.by[i])).join(' / ')}`)); }
-  if (o.cond.length) { out.push('조건이 다른 특약'); o.cond.forEach(x => out.push(`  · ${x.sn}  ${PS.map((_, i) => PL(i) + ' ' + (x.conds[i].join('·') || '-')).join(' / ')}`)); }
+  if (o.cond.length) { out.push('조건이 다른 특약'); o.cond.forEach(x => out.push(`  · ${x.sn}  ${PS.map((_, i) => PL(i) + ' ' + (condTxt(x, i) || '-')).join(' / ')}`)); }
   if (o.same) out.push(`금액·조건 같은 특약 ${o.same}개`);
   o.lack.forEach(l => out.push(`기존 계약 + ${PL(l.i)}안: 부족·없음 칸 ${l.a}개 → ${l.b}개`));
   return out;
+}
+/* 조건 다름 칸: 이름에서 읽은 조건 + 보장 내용에서 다른 항목만 */
+function condTxt(x, i) {
+  const a = [];
+  if (new Set(x.conds.map(c => c.join('|'))).size > 1) a.push(x.conds[i].join(' · ') || '-');
+  (x.tdiff || []).forEach(d => { if (d.v[i] != null) a.push(d.k + ' ' + d.v[i]); });
+  return a.join(' / ');
+}
+/* 특약별 비교: 보장 내용 표 + 원문 */
+function covBox(x) {
+  const PS = S.plans || [];
+  if (!x.hasCov) return '';
+  const tm = PS.map((_, i) => { const r = x.by[i]; if (!r || !r.cov) return null; const m = {}; (r.terms || []).forEach(t => { (m[t.k] = m[t.k] || []).push(t.v); }); return m; });
+  const ks = ['감액', '면책', '횟수', '한도', '병원', '급여', '조건', '대상'].filter(k => tm.some(m => m && m[k]));
+  const dk = new Set((x.tdiff || []).map(d => d.k));
+  const tbl = ks.length ? `<table style="font-size:12px;margin-top:4px"><tr><th style="padding:3px 6px"></th>${PS.map((_, i) => `<th style="padding:3px 6px;text-align:center">${PL(i)}안</th>`).join('')}</tr>${ks.map(k => `<tr${dk.has(k) ? ' style="background:#FFF6E0"' : ''}><td style="padding:3px 6px;white-space:nowrap">${dk.has(k) ? '<b style="color:#B7791F">' + k + '</b>' : k}</td>${tm.map(m => `<td style="padding:3px 6px;text-align:center">${m ? esc((m[k] || []).join(' · ') || '언급 없음') : '<span style="color:#bbb">글 없음</span>'}</td>`).join('')}</tr>`).join('')}</table>` : '<div style="font-size:12px;color:var(--mute)">감액·면책·횟수 같은 조건 문구는 찾지 못했어요.</div>';
+  const raw = PS.map((_, i) => { const r = x.by[i]; return r && r.cov ? `<div style="margin-top:6px"><b>${PL(i)}안 원문</b><div style="white-space:pre-wrap;font-size:11.5px;color:#444;background:#FAFAF7;border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-height:180px;overflow:auto">${esc(r.cov)}</div></div>` : (r ? `<div style="margin-top:6px;font-size:11.5px;color:var(--mute)">${PL(i)}안: 설계서에 보장 내용 글이 없어요 (청약서·요약표).</div>` : ''); }).join('');
+  return `<details style="margin-top:4px"${x.tdiff && x.tdiff.length ? ' open' : ''}><summary style="cursor:pointer;font-size:12px;color:var(--navy)">보장 내용 비교${x.tdiff && x.tdiff.length ? ` · <b style="color:#B7791F">다른 조건 ${x.tdiff.length}개</b>` : ''}</summary>${tbl}<details style="margin-top:4px"><summary style="cursor:pointer;font-size:11.5px;color:var(--mute)">원문 보기</summary>${raw}</details></details>`;
 }
 function cmpSummaryHtml(rows) {
   const PS = S.plans || [], o = cmpSummary(rows);
@@ -1681,7 +1810,7 @@ function cmpSummaryHtml(rows) {
     <div style="background:#F6F3EA;border-radius:10px;padding:10px 14px"><span style="font-size:12px;color:var(--mute)">같은 특약</span><div style="font-size:16px">금액·조건 같음 <b>${o.same}개</b></div></div></div>`;
   if (o.only.length) h += blk('① 한쪽에만 있는 특약', `<div style="display:grid;grid-template-columns:repeat(${PS.length},1fr);gap:10px">${PS.map((_, i) => { const g = o.only.find(z => z.i === i); return `<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px"><div style="font-weight:700;margin-bottom:4px">${PL(i)}안에만</div>${g ? g.list.map(x => `<div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px;line-height:1.9">${nm(x)}<b style="white-space:nowrap">${amtTxt(x.by[i])}</b></div>`).join('') : '<div style="color:#bbb;font-size:13px">없음</div>'}</div>`; }).join('')}</div>`, '#B7791F');
   if (o.amt.length) h += blk('② 같은 특약인데 금액이 다른 것', `<table style="font-size:13.5px"><thead><tr><th>특약</th>${PS.map((_, i) => `<th style="text-align:center;width:110px">${PL(i)}안</th>`).join('')}${PS.length === 2 ? '<th style="text-align:center;width:120px">차이</th>' : ''}</tr></thead><tbody>${o.amt.map(x => { const v = PS.map((_, i) => x.by[i].amt || 0), mx = Math.max(...v); return `<tr><td>${nm(x)}</td>${v.map(a => `<td style="text-align:center;${a === mx ? 'color:var(--blue);font-weight:700' : ''}">${man(a)}</td>`).join('')}${PS.length === 2 ? `<td style="text-align:center">${v[1] > v[0] ? 'B ▲' + man(v[1] - v[0]) : 'A ▲' + man(v[0] - v[1])}</td>` : ''}</tr>`; }).join('')}</tbody></table>`);
-  if (o.cond.length) h += blk('③ 같은 특약인데 조건이 다른 것', `<table style="font-size:13.5px"><thead><tr><th>특약</th>${PS.map((_, i) => `<th style="text-align:center">${PL(i)}안</th>`).join('')}</tr></thead><tbody>${o.cond.map(x => `<tr><td>${nm(x)}</td>${PS.map((_, i) => `<td style="text-align:center">${esc(x.conds[i].join(' · ') || '-')}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+  if (o.cond.length) h += blk('③ 같은 특약인데 조건이 다른 것', `<table style="font-size:13.5px"><thead><tr><th>특약</th>${PS.map((_, i) => `<th style="text-align:center">${PL(i)}안</th>`).join('')}</tr></thead><tbody>${o.cond.map(x => `<tr><td>${nm(x)}</td>${PS.map((_, i) => `<td style="text-align:center">${esc(condTxt(x, i) || '-')}</td>`).join('')}</tr>`).join('')}</tbody></table><div style="font-size:11.5px;color:var(--mute);margin-top:4px">보장 내용 글에서 자동으로 뽑은 조건이에요. 「특약별 비교」의 원문으로 꼭 확인해 주세요.</div>`);
   if (o.detOnly) h += `<div style="margin-top:10px;font-size:12.5px;color:var(--mute)">가입금액은 같지만 세부 지급금액이 다른 특약 ${o.detOnly}개는 「특약별 비교」에서 볼 수 있어요.</div>`;
   if (o.lack.length) h += blk('기존 계약과 합치면', o.lack.map(l => `<div style="font-size:13.5px">${PL(l.i)}안: 부족·없음 칸 ${l.a}개 → <b>${l.b}개</b></div>`).join(''));
   return h;
@@ -1705,8 +1834,8 @@ function vCmp(part) {
     ${S.contracts.length ? `<tr><td>기존 계약과 합친 부족·없음 칸</td>${PS.map(P => `<td style="text-align:center">${lackWith(null)} → <b>${lackWith(P)}</b>개</td>`).join('')}</tr>` : ''}
     <tr><td></td>${PS.map((P, i) => `<td style="text-align:center"><button class="btn sm del" data-pdel="${i}">빼기</button></td>`).join('')}</tr></tbody></table>`;
   const cell = (x, i) => { const r = x.by[i]; if (!r) return '<td style="text-align:center;color:#bbb">없음</td>'; const other = PS.map((_, j) => x.by[j]).filter(Boolean).map(y => y.amt || 0); const big = PS.length > 1 && !x.only && (r.amt || 0) === Math.max(...other) && new Set(other).size > 1; return `<td style="text-align:center"><b style="${big ? 'color:var(--blue)' : ''}">${r.amt == null ? esc(r.raw || '-') : man(r.amt)}</b><div style="font-size:11px;color:var(--mute)">${fmt(r.prem)}원 · ${esc(r.term)}</div></td>`; };
-  const note = x => x.only ? `<span class="chip warn">${PS.map((_, i) => x.by[i] ? PL(i) : '').filter(Boolean).join('·')}안에만</span>` : x.diffAmt ? '<span class="chip me">금액 다름</span>' : x.diffCond ? '<span class="chip me">조건 다름</span>' : x.det.length ? '<span class="chip me">세부 다름</span>' : x.sim ? '<span class="chip me">비슷한 담보</span>' : '<span class="chip ok">같음</span>';
-  const ridT = `<table class="rtab"><thead><tr><th>특약</th>${PS.map((_, i) => `<th style="text-align:center">${PL(i)}안</th>`).join('')}<th>비교</th></tr></thead><tbody>${[0, 1, 2].map(g => { const rs = rows.filter(x => cmpGroup(x) === g); if (g === 0) rs.sort((x, y) => Math.min(...Object.keys(x.by)) - Math.min(...Object.keys(y.by))); return rs.length ? `<tr class="gh"><td colspan="${PS.length + 2}">${['① 한쪽에만 있는 특약', '② 같은 특약 · 차이 있음', '③ 공통 (금액·조건 같음)'][g]} <span>${rs.length}개</span></td></tr>` + rs.map(x => `<tr><td><b style="font-size:13px" title="${esc(x.name)}">${esc(x.sn)}</b><div style="font-size:11px;color:var(--mute)">${esc(x.row < 999 && IT[x.row] ? IT[x.row].cat + ' · ' + IT[x.row].n : '본부 양식 밖')}${x.conds.some(c => c.length) ? ' · ' + esc([...new Set([].concat(...x.conds))].join(' · ')) : ''}</div>${x.sim ? `<div style="font-size:11.5px;color:#B7791F;margin-top:2px">이름이 달라요 · ${PS.map((_, i) => x.alias[i] ? PL(i) + ' ' + esc(x.alias[i]) : '').filter(Boolean).join(' / ')}</div>` : ''}${x.det.length ? `<details style="margin-top:4px"><summary style="cursor:pointer;font-size:12px;color:var(--navy)">세부 지급금액 차이 ${x.det.length}개</summary><table style="font-size:12px;margin-top:4px">${x.det.map(d => `<tr><td style="padding:3px 6px">${esc(d.label)}</td>${d.v.map(v => `<td style="padding:3px 6px;text-align:right">${v == null ? '-' : man(v)}</td>`).join('')}</tr>`).join('')}</table></details>` : ''}</td>${PS.map((_, i) => cell(x, i)).join('')}<td>${note(x)}</td></tr>`).join('') : ''; }).join('')}</tbody></table>`;
+  const note = x => x.only ? `<span class="chip warn">${PS.map((_, i) => x.by[i] ? PL(i) : '').filter(Boolean).join('·')}안에만</span>` : x.diffAmt ? '<span class="chip me">금액 다름</span>' + (x.diffCond ? ' <span class="chip me">조건 다름</span>' : '') : x.diffCond ? '<span class="chip me">조건 다름</span>' : x.det.length ? '<span class="chip me">세부 다름</span>' : x.sim ? '<span class="chip me">비슷한 담보</span>' : '<span class="chip ok">같음</span>';
+  const ridT = `<table class="rtab"><thead><tr><th>특약</th>${PS.map((_, i) => `<th style="text-align:center">${PL(i)}안</th>`).join('')}<th>비교</th></tr></thead><tbody>${[0, 1, 2].map(g => { const rs = rows.filter(x => cmpGroup(x) === g); if (g === 0) rs.sort((x, y) => Math.min(...Object.keys(x.by)) - Math.min(...Object.keys(y.by))); return rs.length ? `<tr class="gh"><td colspan="${PS.length + 2}">${['① 한쪽에만 있는 특약', '② 같은 특약 · 차이 있음', '③ 공통 (금액·조건 같음)'][g]} <span>${rs.length}개</span></td></tr>` + rs.map(x => `<tr><td><b style="font-size:13px" title="${esc(x.name)}">${esc(x.sn)}</b><div style="font-size:11px;color:var(--mute)">${esc(x.row < 999 && IT[x.row] ? IT[x.row].cat + ' · ' + IT[x.row].n : '본부 양식 밖')}${x.conds.some(c => c.length) ? ' · ' + esc([...new Set([].concat(...x.conds))].join(' · ')) : ''}</div>${x.sim ? `<div style="font-size:11.5px;color:#B7791F;margin-top:2px">이름이 달라요 · ${PS.map((_, i) => x.alias[i] ? PL(i) + ' ' + esc(x.alias[i]) : '').filter(Boolean).join(' / ')}</div>` : ''}${x.det.length ? `<details style="margin-top:4px"><summary style="cursor:pointer;font-size:12px;color:var(--navy)">세부 지급금액 차이 ${x.det.length}개</summary><table style="font-size:12px;margin-top:4px">${x.det.map(d => `<tr><td style="padding:3px 6px">${esc(d.label)}</td>${d.v.map(v => `<td style="padding:3px 6px;text-align:right">${v == null ? '-' : man(v)}</td>`).join('')}</tr>`).join('')}</table></details>` : ''}${covBox(x)}</td>${PS.map((_, i) => cell(x, i)).join('')}<td>${note(x)}</td></tr>`).join('') : ''; }).join('')}</tbody></table>`;
   const tail = `<textarea id="cmpTxt" hidden>${esc(cmpText(rows, sen))}</textarea>
   <div class="note" style="margin-top:14px">설계서는 회사가 제공한 요약본이라 실제 보장은 약관과 청약서 기준이에요. 읽은 값이 설계서와 다르면 알려 주세요.</div>`;
   if (part !== 'det') return head + drop + `<div class="card" style="margin-top:16px">${sumT}</div>
