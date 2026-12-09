@@ -640,6 +640,7 @@ function planParse(pages, fileName) {
 function planGenericMeta(pages, P) {
   const J = pages.map(pgJoin), all = J.map(p => pgLines(p).map(l => l.t).join('\n')).join('\n'), flat = all.replace(/\s+/g, ' ');
   P.riders = planGeneric(pages);
+  P.scan = (flat.match(/[가-힣]/g) || []).length < 80;   /* 글자가 거의 없거나 깨짐 = 스캔본 */
   if (!P.insurer) {
     const hint = [[/kbinsure|KB손해보험|KB손보/, 'KB손해보험'], [/hanwhalife|한화생명/, '한화생명'], [/프로미|DB손해보험/, 'DB손해보험'], [/shinhanlife|신한라이프|신한통합|신한종신/, '신한라이프'], [/NH농협손해|NH아이맘|nhfire/, 'NH농협손해보험'], [/미래에셋/, '미래에셋생명'], [/흥국생명/, '흥국생명'], [/동양생명/, '동양생명'], [/삼성화재/, '삼성화재'], [/메리츠/, '메리츠화재'], [/현대해상|hi\.co\.kr/, '현대해상'], [/롯데손해|lotteins/, '롯데손해보험'], [/교보생명/, '교보생명'], [/라이나/, '라이나생명'], [/ABL/, 'ABL생명'], [/KB라이프|kblife/, 'KB라이프'], [/흥국화재/, '흥국화재']];
     const im = flat.match(PLAN_INS); P.insurer = im ? im[1] : ((hint.find(h => h[0].test(flat)) || [])[1] || '');
@@ -1711,7 +1712,7 @@ async function addPlans(list) {
     let P = null;
     try { P = planParse(await pdfPages(f), f.name); } catch (e) { }
     busy = '';
-    if (!P || !P.riders.length) { await ask('설계서를 읽지 못했어요', `「${esc(f.name)}」에서 특약 표를 찾지 못했어요. 스캔본이거나 처음 보는 양식일 수 있어요. 이 파일을 보내 주시면 읽을 수 있게 할게요.`, ['확인']); continue; }
+    if (!P || !P.riders.length) { await ask('설계서를 읽지 못했어요', P && P.scan ? `「${esc(f.name)}」은 종이를 스캔한(사진) 파일이라 글자를 읽을 수 없어요. 서명한 청약서 대신, 설계 프로그램에서 <b>「PDF로 저장」한 가입설계서·상품제안서</b>를 넣어 주세요.` : `「${esc(f.name)}」에서 특약 표를 찾지 못했어요. 처음 보는 양식일 수 있어요. 이 파일을 보내 주시면 읽을 수 있게 할게요.`, ['확인']); continue; }
     if (S.plans.length >= 3) { toast('설계안은 3개까지 비교할 수 있어요'); break; }
     S.plans.push(Object.assign(P, { id: uid(), pick: false }));
     if (!S.customer && P.insured) S.customer = P.insured;
