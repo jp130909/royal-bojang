@@ -14,11 +14,12 @@
 <style>
 /* 디자인 토큰 — 색·간격은 여기서만 바꾸세요 */
 :root{
-  --accent:#0071E3;--accent-soft:rgba(0,113,227,.08);
-  --navy:#1D1D1F;--navy2:#1D1D1F;--gold:#0071E3;--gold2:#6E9FE0;
+  --accent:#0B3B60;--accent-hover:#092F4D;--accent-soft:rgba(133,206,209,.22);
+  --aqua:#85CED1;--aqua-soft:rgba(133,206,209,.28);
+  --navy:#1D1D1F;--navy2:#1D1D1F;--gold:#0B3B60;--gold2:#85CED1;
   --bg:#F5F5F7;--card:#FFFFFF;--line:#E5E5EA;--line2:#F0F0F2;--fill:rgba(0,0,0,.045);
   --ink:#1D1D1F;--ink2:#424245;--mute:#6E6E73;--mute2:#AEAEB2;
-  --red:#D70015;--amber:#C25700;--green:#248A3D;--blue:#0071E3;
+  --red:#D70015;--amber:#C25700;--green:#248A3D;--blue:#0B3B60;
   --r:14px;--r-lg:18px;--ease:cubic-bezier(.25,.1,.25,1)
 }
 *{box-sizing:border-box}
@@ -41,7 +42,7 @@ b,strong{font-weight:600}
 #nav button:hover:not(:disabled):not(.on){background:var(--fill)}
 #nav button i{font-style:normal;width:16px;color:var(--mute2);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center}
 #nav button em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute)}
-#nav button.on{background:rgba(0,0,0,.07);font-weight:600}
+#nav button.on{background:var(--aqua-soft);color:var(--accent);font-weight:600}
 #nav button.on i{color:var(--accent)}
 #nav button:disabled{opacity:.35;cursor:default}
 .cust{margin:24px 0 0;padding:16px 8px 0;border-top:1px solid var(--line)}
@@ -50,20 +51,20 @@ b,strong{font-weight:600}
 .sbtn{display:block;width:100%;margin-top:8px;padding:8px;border-radius:980px;border:0;background:var(--fill);color:var(--ink);font-size:13px;font-weight:500;transition:background .2s var(--ease)}
 .sbtn:hover{background:rgba(0,0,0,.08)}
 .sbtn.gold{background:var(--accent);color:#fff;margin-top:16px}
-.sbtn.gold:hover{background:#0077ED}
+.sbtn.gold:hover{background:var(--accent-hover)}
 .side-foot{margin-top:auto;font-size:11px;color:var(--mute2);line-height:1.6;padding:0 8px}
 
 /* 본문 */
 #main{flex:1;min-width:0;padding:48px 48px 64px;overflow:auto;height:100vh}
 h1{font-size:32px;font-weight:700;margin:0 0 8px;letter-spacing:-.025em;line-height:1.2;color:var(--ink)}
 .sub{color:var(--mute);margin:0 0 32px;font-size:15px;line-height:1.6;max-width:760px}
-.kick{color:var(--mute);font-weight:600;font-size:12px;letter-spacing:.04em;margin-bottom:4px}
+.kick{color:var(--accent);font-weight:600;font-size:12px;letter-spacing:.04em;margin-bottom:4px}
 .card{background:var(--card);border:0;border-radius:var(--r-lg);padding:24px}
 .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .btn{border:0;background:var(--fill);border-radius:980px;padding:8px 18px;font-weight:500;font-size:14px;color:var(--ink);transition:background .2s var(--ease),opacity .2s}
 .btn:hover:not(:disabled){background:rgba(0,0,0,.08)}
 .btn.pri{background:var(--accent);color:#fff}
-.btn.pri:hover:not(:disabled){background:#0077ED}
+.btn.pri:hover:not(:disabled){background:var(--accent-hover)}
 .btn.gold{background:var(--ink);color:#fff}
 .btn.gold:hover:not(:disabled){background:#000}
 .btn.sm{padding:5px 12px;font-size:13px}
@@ -71,7 +72,7 @@ h1{font-size:32px;font-weight:700;margin:0 0 8px;letter-spacing:-.025em;line-hei
 .btn:disabled{opacity:.4;cursor:default}
 .right{margin-left:auto}
 .drop{border:1.5px dashed #D2D2D7;border-radius:var(--r-lg);background:var(--card);padding:56px 24px;text-align:center;transition:border-color .2s var(--ease),background .2s var(--ease)}
-.drop.on{border-color:var(--accent);background:#F5F9FF}
+.drop.on{border-color:var(--accent);background:rgba(133,206,209,.08)}
 .drop svg{color:var(--mute2)}
 .drop b{display:block;font-size:19px;font-weight:600;letter-spacing:-.02em;color:var(--ink);margin:16px 0 8px}
 .drop .fmt{display:inline-flex;gap:8px;margin-top:16px}
@@ -92,7 +93,7 @@ tr:last-child>td{border-bottom:0}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .inp{border:1px solid #D2D2D7;border-radius:10px;padding:9px 12px;background:#fff;width:100%;transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
 .inp::placeholder{color:var(--mute2)}
-.inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(0,113,227,.15)}
+.inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(11,59,96,.14)}
 td .inp{padding:6px 10px;border-radius:8px}
 select.inp{padding-right:6px}
 .lbl{font-size:12px;color:var(--mute);font-weight:500;margin-bottom:6px;display:block}
@@ -150,7 +151,7 @@ select.inp{padding-right:6px}
 .xt td input,.xt td textarea{border:0;background:transparent;width:96px;padding:8px;text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums;border-radius:6px}
 .xt td input.tx{text-align:left;width:130px}
 .xt td input.auto{background:rgba(255,204,0,.14)}
-.xt td input.fill{background:var(--accent-soft)}
+.xt td input.fill{background:rgba(11,59,96,.08)}
 .xt td input:focus,.xt td textarea:focus{outline:2px solid var(--accent);outline-offset:-2px;background:#fff}
 .xt td textarea{text-align:left;width:150px;height:84px;resize:vertical;font-size:11.5px}
 .xt td.sum{font-weight:600;text-align:right;padding:6px 12px;min-width:80px;font-variant-numeric:tabular-nums}
@@ -199,7 +200,43 @@ select.inp{padding-right:6px}
   .ph,.pstats div,.op{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .ptab td.c,.ptab th,.chip,.bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   tr{break-inside:avoid}
+  .pb h4{break-after:avoid;page-break-after:avoid}
+  .hero{break-inside:avoid}
 }
+
+/* 결론 카드 · 보장률 링 · 첫 진입 움직임 */
+.hero{display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center;padding:40px 40px 32px;margin-bottom:16px}
+.hero-k{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:12px}
+.hero-big{font-size:52px;font-weight:700;letter-spacing:-.04em;line-height:1.12;color:var(--ink)}
+.hero-big em{font-style:normal;color:var(--accent);font-variant-numeric:tabular-nums;padding:0 4px;margin:0 -4px;background:linear-gradient(transparent 62%,rgba(133,206,209,.6) 62%,rgba(133,206,209,.6) 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hero-sub{margin-top:16px;font-size:15px;color:var(--mute);display:flex;gap:16px;flex-wrap:wrap}
+.hero-sub b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.ring-big{position:relative;width:168px;height:168px}
+.ring-big .rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-big .rc b{font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.ring-big .rc b small{font-size:18px;font-weight:600;margin-left:1px}
+.ring-big .rc>span{font-size:12px;color:var(--mute);margin-top:6px}
+.rings{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;border-top:1px solid var(--line2);grid-column:1/-1;padding-top:24px}
+.rmini{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0;font-size:12.5px;color:var(--ink2);text-align:center}
+.rmini .rw{position:relative;width:64px;height:64px}
+.rmini .rw b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.rmini .rw b small{font-size:9px;font-weight:600;color:var(--mute)}
+.ring{transform:rotate(-90deg)}
+.ring circle{fill:none}
+.ring .tr{stroke:#E8E8ED}
+.ring .pg{stroke:var(--aqua);stroke-linecap:round}
+.ring .pg.zero{stroke:transparent}
+.paper .hero{padding:28px 0 8px;margin:0;background:none}
+.paper .hero-big{font-size:36px}
+.paper .ring-big{width:132px;height:132px}.paper .ring-big .rc b{font-size:32px}
+.paper .rmini .rw{width:52px;height:52px}.paper .rmini{font-size:11px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.anim .hero,.anim .cat{animation:up .6s cubic-bezier(.2,.8,.2,1) both}
+.anim .cat:nth-child(2){animation-delay:.05s}.anim .cat:nth-child(3){animation-delay:.1s}.anim .cat:nth-child(4){animation-delay:.15s}.anim .cat:nth-child(n+5){animation-delay:.2s}
+.anim .bar i{transform-origin:left;animation:grow .9s .25s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){.anim *{animation:none!important}}
+@media print{.anim *{animation:none!important}.hero-big em{-webkit-print-color-adjust:exact;print-color-adjust:exact}.ring{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -1126,6 +1163,7 @@ function render() {
   const m = $('main');
   m.innerHTML = ({ reg: vReg, rev: vRev, sum: vSum, dx: vDx, cmp: vCmp, cmpd: vCmpD, call: vCall, xl: vXl, rep: vRep, box: vBox })[view]();
   if (view === 'xl') xlSums();
+  enter();
 }
 function go(v) { view = v; render(); $('main').scrollTop = 0; }
 
@@ -1209,6 +1247,49 @@ function altPanel(c) {
 const emptyV = () => `<div class="empty">먼저 <b>증권 등록</b>에서 보장분석 리포트를 넣어 주세요.<br><br><button class="btn pri" data-go="reg">증권 등록으로</button></div>`;
 
 /* 3. 보장 현황 */
+
+/* ---------- 결론 카드 · 보장률 링 ---------- */
+/* 보장률 = 권장 금액 중 실제로 채운 금액의 비율(권장 초과분은 100%까지만 인정). 권장 금액이 없는 분야는 null */
+function covPct(items) {
+  let need = 0, have = 0;
+  items.forEach(i => { const rec = recOf(i.r); if (!rec) return; need += rec; have += Math.min(C.tot[i.r] || 0, rec); });
+  return need ? Math.round(have / need * 100) : null;
+}
+function ring(p, size, w) {
+  const r = (size - w) / 2, L = 2 * Math.PI * r, v = p || 0;
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle class="tr" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${w}"/><circle class="pg${v ? '' : ' zero'}" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${w}" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - v / 100)}" data-l="${L}"/></svg>`;
+}
+function heroBlock(compact) {
+  const js = ITEMS.map(it => judge(it.r)), cnt = k => js.filter(j => j.k === k).length;
+  const no = cnt('no'), low = cnt('low'), ok = cnt('ok');
+  const head = no ? `<em data-count="${no}">${no}</em>개 담보가<br>비어 있어요.` : low ? `<em data-count="${low}">${low}</em>개 담보가<br>부족해요.` : '필요한 보장을<br>모두 갖췄어요.';
+  const all = covPct(ITEMS) || 0, bs = compact ? 132 : 168, ms = compact ? 52 : 64;
+  const minis = CATS.map(cat => { const p = covPct(ITEMS.filter(i => i.cat === cat)); return `<div class="rmini"><div class="rw">${ring(p, ms, compact ? 5 : 6)}<b>${p == null ? '-' : `<span data-count="${p}">${p}</span><small>%</small>`}</b></div>${esc(cat)}</div>`; }).join('');
+  return `<div class="card hero"><div><div class="hero-k">보장 진단 결과</div><div class="hero-big">${head}</div>
+    <div class="hero-sub"><span>충족 <b>${ok}</b></span><span>부족 <b>${low}</b></span><span>없음 <b>${no}</b></span><span>계약 <b>${C.cols.length}건</b></span><span>월 <b>${fmt(C.prem)}원</b></span></div></div>
+    <div class="ring-big">${ring(all, bs, compact ? 10 : 12)}<div class="rc"><b><span data-count="${all}">${all}</span><small>%</small></b><span>권장 대비 보장률</span></div></div>
+    <div class="rings">${minis}</div></div>`;
+}
+/* 다른 화면에서 넘어왔을 때만 한 번 움직임(같은 화면에서 다시 그릴 때는 그대로) */
+let lastView = null;
+function enter() {
+  const m = $('main'), first = view !== lastView;
+  lastView = view;
+  m.classList.toggle('anim', first);
+  if (!first || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  m.querySelectorAll('.ring .pg').forEach(c => {
+    const to = c.getAttribute('stroke-dashoffset');
+    c.style.transition = 'none'; c.style.strokeDashoffset = c.dataset.l;
+    c.getBoundingClientRect();
+    c.style.transition = 'stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)'; c.style.strokeDashoffset = to;
+  });
+  m.querySelectorAll('[data-count]').forEach(el => {
+    const to = +el.dataset.count, t0 = performance.now(), d = 900;
+    const tick = t => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e); if (k < 1) requestAnimationFrame(tick); };
+    el.textContent = '0'; requestAnimationFrame(tick);
+  });
+}
+
 function vSum() {
   if (!S.contracts.length) return emptyV();
   const js = ITEMS.map(it => judge(it.r));
@@ -1226,7 +1307,7 @@ function vSum() {
   }).join('');
   return `<div class="kick">STEP 3</div><div class="row"><h1>보장 현황</h1><span class="right"></span><div class="seg"><button data-filt="all" class="${filt === 'all' ? 'on' : ''}">전체</button><button data-filt="lack" class="${filt === 'lack' ? 'on' : ''}">부족·없음만</button></div><button class="btn" data-go="dx">진단 · 보완 →</button></div>
   <p class="sub">권장 금액 대비 현재 보장이에요. 권장 금액은 본부 양식 화면에서 고객마다 바꿀 수 있어요.</p>
-  <div class="stats"><div class="stat"><small>분석 계약 · 월 보험료</small><b>${C.cols.length}건 · ${fmt(C.prem)}원</b></div><div class="stat"><small>충족</small><b style="color:var(--green)">${cnt('ok')}개</b></div><div class="stat a"><small>부족</small><b>${cnt('low')}개</b></div><div class="stat r"><small>없음</small><b>${cnt('no')}개</b></div></div>
+  ${heroBlock()}
   ${C.warn ? `<div class="note" style="margin-bottom:14px">아직 칸을 정하지 못한 담보가 ${C.warn}개 있어요. <button class="btn sm" data-go="rev">검수에서 확인</button></div>` : ''}
   <div class="cats">${cards}</div>`;
 }
@@ -1284,7 +1365,7 @@ function vRep() {
   <div class="paper">
     <div class="ph"><img src="${LOGO}" alt=""><div class="t">ROYAL COVERAGE REPORT</div><h2>${esc(nm)} 님 보장분석 리포트</h2><div class="m">작성일 ${today()}${S.planner ? ' · 담당 ' + esc(S.planner) : ''} · 인카다이렉트 로얄본부</div></div>
     <div class="pb">
-      <div class="pstats"><div><small>분석 계약</small><b>${C.cols.length}건</b></div><div><small>월 보험료 합계</small><b>${fmt(C.prem)}원</b></div><div><small>권장 대비 충족</small><b style="color:var(--green)">${cnt('ok')}개</b></div><div><small>부족 · 없음</small><b style="color:var(--red)">${cnt('low')} · ${cnt('no')}개</b></div></div>
+      ${heroBlock(true)}
       ${lacks.length ? `<h4>먼저 살펴볼 보장</h4><div style="font-size:13px;line-height:1.7">${lacks.map(x => `<span class="chip no" style="margin:0 4px 4px 0">${esc(x)}</span>`).join('')}</div>` : ''}
       ${S.opinion ? `<h4>담당 설계사 의견</h4><div class="op">${esc(S.opinion)}</div>` : ''}
       <h4>항목별 보장 현황 <small style="color:var(--mute);font-weight:400">(단위: 원)</small></h4>
