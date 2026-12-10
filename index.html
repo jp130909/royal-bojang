@@ -237,6 +237,58 @@ select.inp{padding-right:6px}
 .anim .bar i{transform-origin:left;animation:grow .9s .25s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:reduce){.anim *{animation:none!important}}
 @media print{.anim *{animation:none!important}.hero-big em{-webkit-print-color-adjust:exact;print-color-adjust:exact}.ring{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* ===== 벤토 그리드 (보장 현황) ===== */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-bottom:32px}
+.bt{background:#fff;border-radius:18px;padding:24px;min-width:0}
+.bt .lb{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:10px}
+.b-main{grid-column:1/4;grid-row:1/3;display:flex;flex-direction:column;justify-content:center;padding:36px 40px}
+.b-rate{grid-column:4/7;grid-row:1;background:var(--accent);color:#fff;display:flex;align-items:center;gap:20px}
+.b-rate .lb{color:rgba(255,255,255,.6)}
+.b-rate .rw{position:relative;width:112px;height:112px;flex:none}
+.b-rate .rw b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;letter-spacing:-.03em}
+.b-rate .rw b small{font-size:14px;margin-left:1px}
+.b-rate .ring .tr{stroke:rgba(255,255,255,.14)}
+.b-rate p{margin:0;font-size:13px;color:rgba(255,255,255,.7);line-height:1.5}
+.b-rate p b{color:#fff;font-weight:600}
+.b-prem{grid-column:4/5;grid-row:2}.b-sil{grid-column:5/6;grid-row:2}.b-ren{grid-column:6/7;grid-row:2}
+.bt .big{font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
+.bt .big small{font-size:15px;font-weight:600;margin-left:2px}
+.bt .sm{font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.45}
+.b-issue{grid-column:1/4;grid-row:3;display:flex;flex-direction:column}
+.b-issue ol{list-style:none;margin:0;padding:0;flex:1}
+.b-issue li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.b-issue li:last-child{border:0}
+.b-issue li i{font-style:normal;font-size:12px;font-weight:700;color:var(--accent);width:16px;flex:none;padding-top:2px}
+.b-issue li b{display:block;font-size:14.5px}
+.b-issue li span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px;line-height:1.45}
+.b-issue .btn{align-self:flex-start;margin-top:8px}
+.b-key{grid-row:3;display:flex;flex-direction:column;align-items:flex-start}
+.b-key:nth-of-type(7){grid-column:4}.b-key:nth-of-type(8){grid-column:5}.b-key:nth-of-type(9){grid-column:6}
+.b-key .rw{position:relative;width:80px;height:80px;margin:4px 0 14px}
+.b-key .rw b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.b-key .rw b small{font-size:10px;color:var(--mute)}
+.b-key h3{margin:0;font-size:17px;font-weight:700;letter-spacing:-.02em}
+.b-key .sm{margin-top:4px}.b-key .kv{white-space:nowrap;font-size:13px;color:var(--mute);margin-top:2px;font-variant-numeric:tabular-nums}.b-key .kv b{font-size:17px;color:var(--ink);font-weight:700}
+.b-rest{grid-column:1/7}
+.b-rest .rings{border:0;padding:0;grid-template-columns:repeat(11,1fr)}
+.sec-h{font-size:17px;font-weight:700;letter-spacing:-.02em;margin:0 0 12px}
+.anim .bt{animation:up .6s cubic-bezier(.2,.8,.2,1) both}
+.anim .bt:nth-child(2){animation-delay:.04s}.anim .bt:nth-child(3){animation-delay:.08s}.anim .bt:nth-child(4){animation-delay:.12s}
+.anim .bt:nth-child(n+5){animation-delay:.16s}.anim .bt:nth-child(n+8){animation-delay:.22s}
+
+/* ===== 쉬운 말 리포트 ===== */
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--mute);margin:4px 0 0}
+.legend b{color:var(--ink);font-weight:600}
+.etab{font-size:12px}
+.etab th{color:var(--mute);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--ink);font-size:11px}
+.etab td{padding:6px 8px;vertical-align:top}
+.etab tr.eg td{background:var(--bg);padding:10px 10px;border:0}
+.etab tr.eg b{font-size:13px;color:var(--ink)}
+.etab tr.eg span{color:var(--mute);margin-left:8px;font-size:11.5px}
+.etab .orig{display:block;font-size:10px;color:var(--mute2);margin-top:1px}
+.etab .num{white-space:nowrap}
+@media print{.etab tr.eg td{-webkit-print-color-adjust:exact;print-color-adjust:exact}.etab tr.eg{break-after:avoid}}
 </style>
 </head>
 <body>
@@ -1290,6 +1342,87 @@ function enter() {
   });
 }
 
+
+/* ===== 샘플: 벤토 그리드 ===== */
+function bentoBlock() {
+  const js = ITEMS.map(it => judge(it.r)), cnt = k => js.filter(j => j.k === k).length;
+  const no = cnt('no'), low = cnt('low'), ok = cnt('ok');
+  const head = no ? `<em data-count="${no}">${no}</em>개 담보가<br>비어 있어요.` : low ? `<em data-count="${low}">${low}</em>개 담보가<br>부족해요.` : '필요한 보장을<br>모두 갖췄어요.';
+  const all = covPct(ITEMS) || 0;
+  const sil = C.cols.filter(k => k.silson);
+  const F = diagnose().slice(0, 3);
+  const ren = C.prem ? Math.round(C.cols.reduce((a, k) => a + (Number(k.c.premium) || 0) * (k.renewal === '갱신형' ? 1 : k.renewal === '혼합' ? 0.5 : 0), 0) / C.prem * 100) : 0;
+  const KEY = [['암', 26], ['뇌', 36], ['심장', 43]];
+  const keys = KEY.map(([cat, r]) => { const p = covPct(ITEMS.filter(i => i.cat === cat)), all2 = ITEMS.filter(i => i.cat === cat), okc = all2.filter(i => judge(i.r).k === 'ok').length, tg = all2.filter(i => judge(i.r).k !== 'na').length, cur = C.tot[r] || 0;
+    return `<div class="bt b-key"><div class="rw">${ring(p, 80, 7)}<b>${p == null ? '-' : `<span data-count="${p}">${p}</span><small>%</small>`}</b></div><h3>${esc(cat)}</h3><div class="sm">${esc(IT[r].n)}</div><div class="kv"><b>${cur ? man(cur) : '없음'}</b> / ${man(recOf(r))}</div><div class="sm">${okc}/${tg} 충족</div></div>`; }).join('');
+  const rest = CATS.filter(c => !KEY.some(k => k[0] === c)).map(cat => { const p = covPct(ITEMS.filter(i => i.cat === cat)); return `<div class="rmini"><div class="rw">${ring(p, 56, 5)}<b>${p == null ? '-' : `<span data-count="${p}">${p}</span><small>%</small>`}</b></div>${esc(cat)}</div>`; }).join('');
+  return `<div class="bento">
+    <div class="bt b-main"><div class="hero-k">보장 진단 결과</div><div class="hero-big">${head}</div><div class="hero-sub"><span>충족 <b>${ok}</b></span><span>부족 <b>${low}</b></span><span>없음 <b>${no}</b></span></div></div>
+    <div class="bt b-rate"><div class="rw">${ring(all, 112, 10)}<b><span data-count="${all}">${all}</span><small>%</small></b></div><div><div class="lb">권장 대비 보장률</div><p>권장 금액 중 <b>${all}%</b>를 준비했어요.<br>권장을 넘는 금액은 100%까지만 계산해요.</p></div></div>
+    <div class="bt b-prem"><div class="lb">월 보험료</div><div class="big">${fmt(C.prem)}<small>원</small></div><div class="sm">계약 ${C.cols.length}건</div></div>
+    <div class="bt b-sil"><div class="lb">실손</div><div class="big">${sil.length ? esc(sil[0].silson.gen) : '없음'}</div><div class="sm">${sil.length ? esc(sil[0].c.insurer) + (sil.length > 1 ? ` 외 ${sil.length - 1}건` : '') + '<br>' + esc(sil[0].silson.pay) : '병원비 기본 보장이 없어요'}</div></div>
+    <div class="bt b-ren"><div class="lb">갱신형 비중</div><div class="big">${ren}<small>%</small></div><div class="sm">보험료 기준<br>${ren >= 50 ? '갱신 때 오를 수 있어요' : '비갱신 위주예요'}</div></div>
+    <div class="bt b-issue"><div class="lb">먼저 볼 문제</div><ol>${F.map((f, i) => `<li><i>${i + 1}</i><div><b>${esc(f.t)}</b><span>${esc(f.d || '')}</span></div></li>`).join('')}</ol><button class="btn sm" data-go="dx">진단 · 보완 전체 보기 →</button></div>
+    ${keys}
+    <div class="bt b-rest"><div class="lb">나머지 분야</div><div class="rings">${rest}</div></div>
+  </div><h2 class="sec-h">분야별 자세히</h2>`;
+}
+
+/* ===== 샘플: 고객용 쉬운 말 ===== */
+const EASY_CAT = {
+  '사망': ['세상을 떠났을 때', '남은 가족에게 드리는 보장이에요.'],
+  '실손 의료비': ['병원비 돌려받기', '실제로 낸 병원비를 정해진 비율만큼 돌려받아요.'],
+  '상해 후유장해': ['다친 뒤 장해가 남을 때', '사고로 몸에 장해가 남으면 정도에 따라 받아요.'],
+  '질병 후유장해': ['병으로 장해가 남을 때', '병 때문에 몸에 장해가 남으면 정도에 따라 받아요.'],
+  '암': ['암', '암 진단을 받거나 치료할 때 받아요.'],
+  '뇌': ['뇌 질환', '뇌졸중·뇌출혈 같은 뇌 질환을 진단·치료할 때 받아요.'],
+  '심장': ['심장 질환', '협심증·심근경색 같은 심장 질환을 진단·치료할 때 받아요.'],
+  '수술비': ['수술할 때', '병이나 사고로 수술하면 받아요.'],
+  '간병인': ['간병이 필요할 때', '입원 중 간병인이나 간호간병 병동 비용을 받아요.'],
+  '입원': ['입원할 때', '입원한 날짜만큼 받아요.'],
+  '재해': ['뼈가 부러지거나 데었을 때', '골절·화상 진단을 받으면 받아요.'],
+  '운전자': ['운전하다 사고가 났을 때', '사고 합의금·벌금·변호사 비용을 받아요.'],
+  '배상': ['남에게 피해를 줬을 때', '일상에서 남에게 끼친 손해를 대신 물어줘요.'],
+  '장기요양': ['돌봄이 필요해질 때', '장기요양 등급을 받으면 받아요.']
+};
+const EASY_IT = {
+  10: '어떤 이유로든 사망', 11: '병으로 사망', 12: '사고로 사망', 13: '암으로 사망', 14: '교통사고로 사망',
+  16: '병으로 입원했을 때 병원비', 17: '병으로 외래 진료를 받았을 때 병원비', 18: '다쳐서 입원했을 때 병원비', 19: '다쳐서 외래 진료를 받았을 때 병원비',
+  21: '가벼운 장해부터 (3% 이상)', 22: '큰 장해 (80% 이상)', 23: '가벼운 장해부터 (3% 이상)', 24: '큰 장해 (80% 이상)',
+  26: '암 진단을 받았을 때', 27: '갑상선암처럼 비교적 가벼운 암', 28: '암이 다른 곳으로 퍼졌을 때', 29: '치료비가 큰 암 (뼈·뇌 등)',
+  30: '수술·항암·방사선 치료를 받을 때', 31: '큰 병원에서 치료를 받을 때', 32: '표적항암·방사선 치료', 33: '중입자 치료 (최신 방사선 치료)', 34: '암 수술을 할 때',
+  36: '뇌 질환 전체 진단 (뇌경색 포함)', 37: '뇌졸중 진단', 38: '뇌출혈 진단', 39: '뇌 질환 치료를 받을 때', 40: '혈관 질환 치료를 받을 때', 41: '뇌 수술을 할 때',
+  43: '심장 질환 전체 진단 (협심증 포함)', 44: '급성 심근경색 진단', 45: '심장 질환 치료를 받을 때', 46: '혈관 질환 치료를 받을 때', 47: '심장 수술을 할 때',
+  49: '병으로 수술할 때', 50: '병으로 수술할 때 (1종, 작은 수술)', 51: '병으로 수술할 때 (2종)', 52: '병으로 수술할 때 (3종)', 53: '병으로 수술할 때 (4종)', 54: '병으로 수술할 때 (5종, 큰 수술)',
+  55: '다쳐서 수술할 때', 56: '다쳐서 수술할 때 (1종, 작은 수술)', 57: '다쳐서 수술할 때 (2종)', 58: '다쳐서 수술할 때 (3종)', 59: '다쳐서 수술할 때 (4종)', 60: '다쳐서 수술할 때 (5종, 큰 수술)', 61: '정해진 큰 수술 목록',
+  63: '간병인을 쓸 때 (180일까지)', 64: '요양병원에 입원했을 때 (180일까지)', 65: '간호간병 병동에 입원했을 때 (180일까지)', 66: '간병인을 쓸 때 (181~365일)', 67: '요양병원에 입원했을 때 (181~365일)', 68: '간호간병 병동에 입원했을 때 (181~365일)',
+  70: '병으로 입원한 날마다', 71: '병으로 중환자실에 있는 날마다', 72: '다쳐서 입원한 날마다', 73: '다쳐서 중환자실에 있는 날마다',
+  75: '뼈가 부러졌을 때 (치아 제외)', 76: '뼈가 부러졌을 때 (치아 포함)', 77: '크게 부러졌을 때 (5대 골절)', 78: '화상 진단을 받았을 때',
+  80: '교통사고 합의금', 81: '변호사 비용', 82: '사람이 다친 사고의 벌금', 83: '물건이 부서진 사고의 벌금', 84: '가벼운 인명사고 합의금 (6주 미만)', 85: '교통사고로 다쳤을 때 치료비',
+  87: '가족이 남에게 피해를 줬을 때', 88: '불이 나서 내는 벌금', 90: '장기요양 등급을 받았을 때', 91: '집에서 돌봄을 받을 때'
+};
+const EASY_SHORT = { '사망': '사망', '실손 의료비': '병원비', '상해 후유장해': '사고 장해', '질병 후유장해': '질병 장해', '암': '암', '뇌': '뇌', '심장': '심장', '수술비': '수술', '간병인': '간병', '입원': '입원', '재해': '골절·화상', '운전자': '운전', '배상': '배상', '장기요양': '돌봄' };
+const EASY_J = { ok: '충분', low: '부족', no: '없음', na: '-' };
+function easyHero() {
+  const js = ITEMS.map(it => judge(it.r)), cnt = k => js.filter(j => j.k === k).length;
+  const no = cnt('no'), low = cnt('low'), ok = cnt('ok');
+  const head = no ? `<em data-count="${no}">${no}</em>개 보장이<br>준비되지 않았어요.` : low ? `<em data-count="${low}">${low}</em>개 보장이<br>조금 모자라요.` : '필요한 보장을<br>모두 갖추셨어요.';
+  const all = covPct(ITEMS) || 0;
+  const minis = CATS.map(cat => { const p = covPct(ITEMS.filter(i => i.cat === cat)); return `<div class="rmini"><div class="rw">${ring(p, 52, 5)}<b>${p == null ? '-' : `<span data-count="${p}">${p}</span><small>%</small>`}</b></div>${esc(EASY_SHORT[cat] || cat)}</div>`; }).join('');
+  return `<div class="card hero"><div><div class="hero-k">한눈에 보는 결과</div><div class="hero-big">${head}</div>
+    <div class="hero-sub"><span>충분 <b>${ok}</b></span><span>부족 <b>${low}</b></span><span>없음 <b>${no}</b></span><span>보험 <b>${C.cols.length}개</b></span><span>매달 <b>${fmt(C.prem)}원</b></span></div>
+    <div class="legend"><span><b>충분</b> 필요한 금액만큼 있어요</span><span><b>부족</b> 있지만 모자라요</span><span><b>없음</b> 아직 없어요</span></div></div>
+    <div class="ring-big">${ring(all, 132, 10)}<div class="rc"><b><span data-count="${all}">${all}</span><small>%</small></b><span>필요한 보장 중<br>준비된 정도</span></div></div>
+    <div class="rings">${minis}</div></div>`;
+}
+function easyTab() {
+  return `<table class="etab"><thead><tr><th>이럴 때 받는 보장</th><th class="num">필요 금액</th><th class="num">지금</th><th style="text-align:center">상태</th></tr></thead><tbody>` + CATS.map(cat => {
+    const its = ITEMS.filter(i => i.cat === cat), e = EASY_CAT[cat] || [cat, ''];
+    return `<tr class="eg"><td colspan="4"><b>${esc(e[0])}</b><span>${esc(e[1])}</span></td></tr>` + its.map(i => { const j = judge(i.r), cur = C.tot[i.r] || 0;
+      return `<tr><td>${esc(EASY_IT[i.r] || i.n)}<span class="orig">${esc(cat)} · ${esc(i.n)}</span></td><td class="num">${man(recOf(i.r))}</td><td class="num"><b>${cur ? man(cur) : '-'}</b></td><td style="text-align:center"><span class="chip ${j.cls}">${EASY_J[j.k]}</span></td></tr>`; }).join('');
+  }).join('') + '</tbody></table>';
+}
+
 function vSum() {
   if (!S.contracts.length) return emptyV();
   const js = ITEMS.map(it => judge(it.r));
@@ -1307,7 +1440,7 @@ function vSum() {
   }).join('');
   return `<div class="kick">STEP 3</div><div class="row"><h1>보장 현황</h1><span class="right"></span><div class="seg"><button data-filt="all" class="${filt === 'all' ? 'on' : ''}">전체</button><button data-filt="lack" class="${filt === 'lack' ? 'on' : ''}">부족·없음만</button></div><button class="btn" data-go="dx">진단 · 보완 →</button></div>
   <p class="sub">권장 금액 대비 현재 보장이에요. 권장 금액은 본부 양식 화면에서 고객마다 바꿀 수 있어요.</p>
-  ${heroBlock()}
+  ${bentoBlock()}
   ${C.warn ? `<div class="note" style="margin-bottom:14px">아직 칸을 정하지 못한 담보가 ${C.warn}개 있어요. <button class="btn sm" data-go="rev">검수에서 확인</button></div>` : ''}
   <div class="cats">${cards}</div>`;
 }
@@ -1358,19 +1491,19 @@ function vRep() {
   const half = CATS.indexOf('수술비');
   const catRows = `<div class="two">${tab(CATS.slice(0, half))}${tab(CATS.slice(half))}</div>`;
   const conRows = C.cols.map((k, i) => `<tr><td class="num">${i + 1}</td><td style="white-space:nowrap">${esc(k.c.insurer)}</td><td>${esc(k.c.product)}${k.silson ? ` <span class="chip me">${esc(k.silson.kind)}실손 ${esc(k.silson.gen)}</span>` : ''}</td><td style="white-space:nowrap">${esc(k.c.joinDate)}</td><td style="white-space:nowrap">${esc(k.c.maturity)}</td><td style="white-space:nowrap">${esc(k.renewal)}</td><td class="num">${fmt(k.c.premium)}</td></tr>`).join('');
-  const lacks = ITEMS.filter(i => judge(i.r).k === 'no' && recOf(i.r) >= 1000).slice(0, 8).map(lab);
+  const lacks = ITEMS.filter(i => judge(i.r).k === 'no' && recOf(i.r) >= 1000).slice(0, 8).map(i => EASY_IT[i.r] || lab(i));
   return `<div class="ctl noprint"><div class="kick">STEP 7</div><div class="row"><h1>고객 리포트</h1><span class="right"></span><label class="row" style="gap:6px"><input type="checkbox" data-s="maskName" ${S.maskName ? 'checked' : ''}>이름 가리기</label><button class="btn pri" data-a="print">인쇄 · PDF 저장</button></div>
   <p class="sub">고객에게 드리는 요약 리포트예요(A4 2~3쪽). 인쇄 창에서 <b>대상: PDF로 저장</b>을 고르면 파일로 저장돼요.</p>
   <label class="lbl">설계사 의견 (리포트에 들어가요)</label><textarea class="inp" data-s="opinion" rows="3" placeholder="예) 뇌·심장 진단비가 혈관질환 전체를 보장하지 않아 범위 보완이 필요합니다.">${esc(S.opinion)}</textarea></div>
   <div class="paper">
     <div class="ph"><img src="${LOGO}" alt=""><div class="t">ROYAL COVERAGE REPORT</div><h2>${esc(nm)} 님 보장분석 리포트</h2><div class="m">작성일 ${today()}${S.planner ? ' · 담당 ' + esc(S.planner) : ''} · 인카다이렉트 로얄본부</div></div>
     <div class="pb">
-      ${heroBlock(true)}
-      ${lacks.length ? `<h4>먼저 살펴볼 보장</h4><div style="font-size:13px;line-height:1.7">${lacks.map(x => `<span class="chip no" style="margin:0 4px 4px 0">${esc(x)}</span>`).join('')}</div>` : ''}
+      ${easyHero()}
+      ${lacks.length ? `<h4>먼저 살펴보시면 좋은 보장</h4><div style="font-size:13px;line-height:1.7">${lacks.map(x => `<span class="chip no" style="margin:0 4px 4px 0">${esc(x)}</span>`).join('')}</div>` : ''}
       ${S.opinion ? `<h4>담당 설계사 의견</h4><div class="op">${esc(S.opinion)}</div>` : ''}
-      <h4>항목별 보장 현황 <small style="color:var(--mute);font-weight:400">(단위: 원)</small></h4>
-      ${catRows}
-      <h4>가입 계약</h4>
+      <h4>보장 하나하나 살펴보기 <small style="color:var(--mute);font-weight:400">(금액 단위: 원)</small></h4>
+      ${easyTab()}
+      <h4>가입하신 보험</h4>
       <table class="ptab"><thead><tr><th>#</th><th>보험사</th><th>상품명</th><th>가입일</th><th>만기</th><th>갱신</th><th class="num">월 보험료</th></tr></thead><tbody>${conRows}</tbody></table>
       <div class="pf">· 이 리포트는 한국신용정보원에 등록된 가입 정보를 바탕으로 작성한 참고 자료이며, 실제 보장 내용과 지급 조건은 각 보험사의 약관과 증권을 따릅니다.<br>· 권장 금액은 인카다이렉트 로얄본부 기준이며 고객의 상황에 따라 달라질 수 있습니다.</div>
     </div>
