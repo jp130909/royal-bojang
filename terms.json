@@ -1,6 +1,173 @@
 {
  "v": 1,
  "updated": "2026-12-18",
- "note": "약관 사전: 상품별 약관·상품요약서 링크. ins=보험사, prod=상품명(리포트에 나오는 이름), kind=약관|상품요약서|사업방법서, ver=판(예: 2302.5) 또는 판매기간, url=PDF나 공시 화면 주소",
- "entries": []
+ "note": "약관 사전: 공시실 링크 수집표(링크 수집 시트)에서 변환. ins=보험사, prod=상품명, alias=리포트 표기, kind=상품요약서|약관, from/to=판매 시작·종료(YYYY-MM), url=문서 주소",
+ "entries": [
+  {
+   "ins": "현대해상",
+   "prod": "내몸엔(N)맞춤간편건강보험",
+   "kind": "상품요약서",
+   "url": "https://www.hi.co.kr/FileActionServlet/preview/0/data/202607/f384d2524061797684fe280ee5b75e6a.pdf"
+  },
+  {
+   "ins": "현대해상",
+   "prod": "굿앤굿1540종합보험",
+   "kind": "상품요약서",
+   "url": "https://www.hi.co.kr/FileActionServlet/preview/0/data/202608/20260807175747306.pdf"
+  },
+  {
+   "ins": "현대해상",
+   "prod": "굿앤굿어린이종합보험Q",
+   "kind": "상품요약서",
+   "url": "https://www.hi.co.kr/FileActionServlet/preview/0/data/202611/554f3b48f10dd4a1be2fb62a036bbe20.pdf"
+  },
+  {
+   "ins": "DB손해보험",
+   "prod": "무배당 프로미라이프 건강할때 가입하는 청춘어람플러스 종합보험2607",
+   "kind": "상품요약서",
+   "url": "https://www.idbins.com/cYakgwanDown.do?FilePath=InsProduct/%EC%9A%94%EC%95%BD_31088(08)_20261019.pdf",
+   "from": "2026-07"
+  },
+  {
+   "ins": "DB손해보험",
+   "prod": "무배당 프로미라이프 나에게맞춘더좋은초경증간편건강보험2611",
+   "kind": "상품요약서",
+   "url": "https://www.idbins.com/cYakgwanDown.do?FilePath=InsProduct/%EC%9A%94%EC%95%BD_31269(00)_20261101.pdf",
+   "from": "2026-11"
+  },
+  {
+   "ins": "DB손해보험",
+   "prod": "무배당 프로미라이프 아이(I)러브(LOVE)플러스건강보험2607",
+   "kind": "상품요약서",
+   "url": "https://www.idbins.com/cYakgwanDown.do?FilePath=InsProduct/%EC%9A%94%EC%95%BD_30639(26)_20260701.pdf",
+   "from": "2026-07"
+  },
+  {
+   "ins": "DB손해보험",
+   "prod": "무배당 프로미라이프 참좋은운전자상해보험2611",
+   "kind": "상품요약서",
+   "url": "https://www.idbins.com/cYakgwanDown.do?FilePath=InsProduct/%EC%9A%94%EC%95%BD_30656(31)_20261101.pdf",
+   "from": "2026-11"
+  },
+  {
+   "ins": "DB손해보험",
+   "prod": "무배당 프로미라이프 마니&또 통합암보험2609",
+   "kind": "상품요약서",
+   "url": "https://www.idbins.com/cYakgwanDown.do?FilePath=InsProduct/%EC%9A%94%EC%95%BD_31265(00)_20260928.pdf",
+   "from": "2026-09"
+  },
+  {
+   "ins": "삼성화재",
+   "prod": "마이핏 건강보험",
+   "kind": "상품요약서",
+   "url": "https://www.samsungfire.com/publication/pdf/ZPB396070_0_20260818_file3.pdf"
+  },
+  {
+   "ins": "삼성화재",
+   "prod": "마이핏 건강보험",
+   "kind": "상품요약서",
+   "url": "https://www.samsungfire.com/publication/pdf/ZPB393070_0_20260818_file3.pdf"
+  },
+  {
+   "ins": "삼성화재",
+   "prod": "무배당 삼성화재 간편보험 유병장수(1611.1) 1종(유병자형) 재가입계약용(2611)",
+   "kind": "상품요약서",
+   "url": "https://www.samsungfire.com/publication/pdf/ZPY012010_0_20261101_file3.pdf",
+   "from": "2026-11"
+  },
+  {
+   "ins": "삼성화재",
+   "prod": "무배당 삼성화재 건강보험 유병장수(1611.1) 2종(일반심사형) 재가입계약용(2611)",
+   "kind": "상품요약서",
+   "url": "https://www.samsungfire.com/publication/pdf/ZPY013010_0_20261101_file3.pdf",
+   "from": "2026-11"
+  },
+  {
+   "ins": "KB손해보험",
+   "prod": "KB 5.10.10 Young 플러스 건강보험",
+   "kind": "상품요약서",
+   "url": "https://www.kbinsure.co.kr/CG802030003.ec?fileNm=25270_4_3.pdf"
+  },
+  {
+   "ins": "롯데손해보험",
+   "prod": "(무) let:simple 간편 고당지 3.6.10 건강보험(세만기형)(2607)",
+   "kind": "상품요약서",
+   "url": "https://www.lotteins.co.kr/upload/C/newProduct/GD_A_YAK.pdf",
+   "from": "2026-07"
+  },
+  {
+   "ins": "롯데손해보험",
+   "prod": "(무) let:smile 4060종합보험(10플러스 세만기형)(2609)",
+   "kind": "상품요약서",
+   "url": "https://www.lotteins.co.kr/upload/C/newProduct/4060_SE_26092.pdf",
+   "from": "2026-09"
+  },
+  {
+   "ins": "롯데손해보험",
+   "prod": "(무) let:simple 3N5 간편맞춤 건강보험(세만기형)(2604)",
+   "kind": "상품요약서",
+   "url": "https://www.lotteins.co.kr/upload/C/newProduct/3n5_a_yoyak.pdf",
+   "from": "2026-04"
+  },
+  {
+   "ins": "롯데손해보험",
+   "prod": "(무) let:simple 간편3·N·10 건강보험(세만기형)(2604)",
+   "kind": "상품요약서",
+   "url": "https://www.lotteins.co.kr/upload/C/newProduct/3N10_A_YAK.pdf",
+   "from": "2026-04"
+  },
+  {
+   "ins": "롯데손해보험",
+   "prod": "(무) let:drive 운전자상해종합보험(2610)",
+   "kind": "상품요약서",
+   "url": "https://www.lotteins.co.kr/upload/C/newProduct/drive_driver_s_yak.pdf",
+   "from": "2026-10"
+  },
+  {
+   "ins": "신한라이프",
+   "prod": "한(간편가입)통합건강보험 원(ONE)(무배당, 갱신형)",
+   "kind": "상품요약서",
+   "url": "https://www.shinhanlife.co.kr/bizxpress/cdh/cdhi/gd/pr/__media/%EC%83%81%ED%92%88%EC%9A%94%EC%95%BD%EC%84%9C_%EC%8B%A0%ED%95%9C(%EA%B0%84%ED%8E%B8%EA%B0%80%EC%9E%85)%ED%86%B5%ED%95%A9%EA%B1%B4%EA%B0%95%EB%B3%B4%ED%97%98%20%EC%9B%90(ONE)(%EB%AC%B4%EB%B0%B0%EB%8B%B9,%20%EA%B0%B1%EC%8B%A0%ED%98%95)_260804.pdf"
+  },
+  {
+   "ins": "신한라이프",
+   "prod": "신한(간편가입)종신보험 모아더드림Plus(무배당, 해약환급금 일부지급형)",
+   "kind": "상품요약서",
+   "url": "https://www.shinhanlife.co.kr/bizxpress/cdh/cdhi/gd/pr/__media/%EC%83%81%ED%92%88%EC%9A%94%EC%95%BD%EC%84%9C_%EC%8B%A0%ED%95%9C(%EA%B0%84%ED%8E%B8%EA%B0%80%EC%9E%85)%EC%A2%85%EC%8B%A0%EB%B3%B4%ED%97%98%20%EB%AA%A8%EC%95%84%EB%8D%94%EB%93%9C%EB%A6%BCPlus(%EB%AC%B4%EB%B0%B0%EB%8B%B9,%20%ED%95%B4%EC%95%BD%ED%99%98%EA%B8%89%EA%B8%88%20%EC%9D%BC%EB%B6%80%EC%A7%80%EA%B8%89%ED%98%95)_260701_v1.pdf"
+  },
+  {
+   "ins": "신한라이프",
+   "prod": "신한(간편가입)리필종신보험(무배당, 해약환급금 일부지급형)",
+   "kind": "상품요약서",
+   "url": "https://www.shinhanlife.co.kr/bizxpress/cdh/cdhi/gd/pr/__media/%EC%83%81%ED%92%88%EC%9A%94%EC%95%BD%EC%84%9C_%EC%8B%A0%ED%95%9C(%EA%B0%84%ED%8E%B8%EA%B0%80%EC%9E%85)%EB%A6%AC%ED%95%84%EC%A2%85%EC%8B%A0%EB%B3%B4%ED%97%98(%EB%AC%B4%EB%B0%B0%EB%8B%B9,%20%ED%95%B4%EC%95%BD%ED%99%98%EA%B8%89%EA%B8%88%20%EC%9D%BC%EB%B6%80%EC%A7%80%EA%B8%89%ED%98%95)_v0.1_F_20260701.pdf"
+  },
+  {
+   "ins": "삼성생명",
+   "prod": "삼성가족대표건강보험(2607)(무배당,무해약환급금형)",
+   "kind": "상품요약서",
+   "url": "https://pcms.samsunglife.com/partnerpage/CustomerPage_Unit.jsp?goodsCode=LP0831004AB01V07A01&docType=101&saleDate=20260923&pageGubun=prdt",
+   "from": "2026-07"
+  },
+  {
+   "ins": "삼성생명",
+   "prod": "삼성더행복종신보험(2601)(무배당,저해약환급금형)",
+   "kind": "상품요약서",
+   "url": "https://pcms.samsunglife.com/partnerpage/CustomerPage_Unit.jsp?goodsCode=LP0709004AB01&docType=101&saleDate=20260923&pageGubun=prdt",
+   "from": "2026-01"
+  },
+  {
+   "ins": "삼성생명",
+   "prod": "삼성간편더사랑종신보험(2601)(무배당,저해약환급금형)",
+   "kind": "상품요약서",
+   "url": "https://pcms.samsunglife.com/partnerpage/CustomerPage_Unit.jsp?goodsCode=LP0718004AB01K01&docType=101&saleDate=20260923&pageGubun=prdt",
+   "from": "2026-01"
+  },
+  {
+   "ins": "삼성생명",
+   "prod": "삼성우리아이올바른성장보험(2405)(무배당)",
+   "kind": "상품요약서",
+   "url": "https://pcms.samsunglife.com/partnerpage/CustomerPage_Unit.jsp?goodsCode=LP0581007100S&docType=101&saleDate=20260923&pageGubun=prdt",
+   "from": "2024-05"
+  }
+ ]
 }
