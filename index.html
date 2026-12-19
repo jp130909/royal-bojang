@@ -14,12 +14,19 @@
 <style>
 /* 디자인 토큰 — 색·간격은 여기서만 바꾸세요 */
 :root{
-  --accent:#0B3B60;--accent-hover:#092F4D;--accent-soft:rgba(133,206,209,.22);
-  --aqua:#85CED1;--aqua-soft:rgba(133,206,209,.28);
-  --navy:#1D1D1F;--navy2:#1D1D1F;--gold:#0B3B60;--gold2:#85CED1;
-  --bg:#F5F5F7;--card:#FFFFFF;--line:#E5E5EA;--line2:#F0F0F2;--fill:rgba(0,0,0,.045);
-  --ink:#1D1D1F;--ink2:#424245;--mute:#6E6E73;--mute2:#AEAEB2;
-  --red:#D70015;--amber:#C25700;--green:#248A3D;--blue:#0B3B60;
+  /* 브랜드 — 프러시안 블루는 버튼·진한 글씨·진행선, 아쿠아는 형광펜·강조 바탕에만 (글씨에 쓰지 않음) */
+  --accent:#0B3B60;--accent-hover:#092F4D;--accent-soft:rgba(133,206,209,.22);--accent-tint:rgba(11,59,96,.08);--focus-ring:rgba(11,59,96,.14);
+  --aqua:#85CED1;--aqua-soft:rgba(133,206,209,.28);--aqua-tint:rgba(133,206,209,.08);
+  /* 바탕·선 */
+  --bg:#F5F5F7;--card:#FFFFFF;--card-alt:#FBFBFD;--line:#E5E5EA;--line2:#F0F0F2;--line-strong:#D2D2D7;--track:#E8E8ED;
+  --fill:rgba(0,0,0,.045);--fill-hover:rgba(0,0,0,.08);
+  /* 글씨 — 모든 글씨는 흰·회색 바탕에서 대비 4.5:1 이상 */
+  --ink:#1D1D1F;--ink2:#424245;--mute:#6E6E73;--icon:#AEAEB2;
+  /* 상태 */
+  --red:#D70015;--amber:#A84B00;--green:#1F7A34;--wine:#8C1D40;
+  --warn-row:rgba(255,149,0,.06);--warn-bg:#FFF6E0;--auto-bg:rgba(255,204,0,.14);
+  --info-bg:#F7F9FD;--info-line:#D9E1F2;--danger-bg:#FFF8F6;--danger-line:#F0C9C2;
+  /* 모양 */
   --r:14px;--r-lg:18px;--ease:cubic-bezier(.25,.1,.25,1)
 }
 *{box-sizing:border-box}
@@ -40,7 +47,7 @@ b,strong{font-weight:600}
 #nav .ngrp{font-size:12px;color:var(--mute);font-weight:600;padding:0 12px 8px}
 #nav button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--ink);padding:8px 12px;border-radius:8px;text-align:left;font-size:14px;margin-bottom:2px;transition:background .2s var(--ease)}
 #nav button:hover:not(:disabled):not(.on){background:var(--fill)}
-#nav button i{font-style:normal;width:16px;color:var(--mute2);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center}
+#nav button i{font-style:normal;width:16px;color:var(--mute);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center}
 #nav button em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute)}
 #nav button.on{background:var(--aqua-soft);color:var(--accent);font-weight:600}
 #nav button.on i{color:var(--accent)}
@@ -49,10 +56,10 @@ b,strong{font-weight:600}
 .cust .nm{font-weight:600;font-size:15px;letter-spacing:-.01em}
 .cust .st{color:var(--mute);font-size:12px;margin-top:2px}
 .sbtn{display:block;width:100%;margin-top:8px;padding:8px;border-radius:980px;border:0;background:var(--fill);color:var(--ink);font-size:13px;font-weight:500;transition:background .2s var(--ease)}
-.sbtn:hover{background:rgba(0,0,0,.08)}
+.sbtn:hover{background:var(--fill-hover)}
 .sbtn.gold{background:var(--accent);color:#fff;margin-top:16px}
 .sbtn.gold:hover{background:var(--accent-hover)}
-.side-foot{margin-top:auto;font-size:11px;color:var(--mute2);line-height:1.6;padding:0 8px}
+.side-foot{margin-top:auto;font-size:12px;color:var(--mute);line-height:1.6;padding:0 8px}
 
 /* 본문 */
 #main{flex:1;min-width:0;padding:48px 48px 64px;overflow:auto;height:100vh}
@@ -62,7 +69,7 @@ h1{font-size:32px;font-weight:700;margin:0 0 8px;letter-spacing:-.025em;line-hei
 .card{background:var(--card);border:0;border-radius:var(--r-lg);padding:24px}
 .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .btn{border:0;background:var(--fill);border-radius:980px;padding:8px 18px;font-weight:500;font-size:14px;color:var(--ink);transition:background .2s var(--ease),opacity .2s}
-.btn:hover:not(:disabled){background:rgba(0,0,0,.08)}
+.btn:hover:not(:disabled){background:var(--fill-hover)}
 .btn.pri{background:var(--accent);color:#fff}
 .btn.pri:hover:not(:disabled){background:var(--accent-hover)}
 .btn.gold{background:var(--ink);color:#fff}
@@ -71,9 +78,9 @@ h1{font-size:32px;font-weight:700;margin:0 0 8px;letter-spacing:-.025em;line-hei
 .btn.del{color:var(--red)}
 .btn:disabled{opacity:.4;cursor:default}
 .right{margin-left:auto}
-.drop{border:1.5px dashed #D2D2D7;border-radius:var(--r-lg);background:var(--card);padding:56px 24px;text-align:center;transition:border-color .2s var(--ease),background .2s var(--ease)}
-.drop.on{border-color:var(--accent);background:rgba(133,206,209,.08)}
-.drop svg{color:var(--mute2)}
+.drop{border:1.5px dashed var(--line-strong);border-radius:var(--r-lg);background:var(--card);padding:56px 24px;text-align:center;transition:border-color .2s var(--ease),background .2s var(--ease)}
+.drop.on{border-color:var(--accent);background:var(--aqua-tint)}
+.drop svg{color:var(--icon)}
 .drop b{display:block;font-size:19px;font-weight:600;letter-spacing:-.02em;color:var(--ink);margin:16px 0 8px}
 .drop .fmt{display:inline-flex;gap:8px;margin-top:16px}
 
@@ -82,7 +89,7 @@ h1{font-size:32px;font-weight:700;margin:0 0 8px;letter-spacing:-.025em;line-hei
 .chip.kb,.chip.lt,.chip.mz{background:var(--fill);color:var(--ink2)}
 .chip.ok,.chip.warn,.chip.no,.chip.x{background:none;padding:2px 0;font-weight:600}
 .chip.ok::before,.chip.warn::before,.chip.no::before,.chip.x::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
-.chip.ok{color:var(--green)}.chip.warn{color:var(--amber)}.chip.no{color:var(--red)}.chip.x{color:var(--mute2)}
+.chip.ok{color:var(--green)}.chip.warn{color:var(--amber)}.chip.no{color:var(--red)}.chip.x{color:var(--mute)}
 .chip.me{background:var(--accent-soft);color:var(--accent)}
 
 /* 표 */
@@ -91,9 +98,9 @@ th{font-size:12px;color:var(--mute);font-weight:500;text-align:left;padding:8px 
 td{padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:middle}
 tr:last-child>td{border-bottom:0}
 .num{text-align:right;font-variant-numeric:tabular-nums}
-.inp{border:1px solid #D2D2D7;border-radius:10px;padding:9px 12px;background:#fff;width:100%;transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
-.inp::placeholder{color:var(--mute2)}
-.inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(11,59,96,.14)}
+.inp{border:1px solid var(--line-strong);border-radius:10px;padding:9px 12px;background:#fff;width:100%;transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+.inp::placeholder{color:var(--mute)}
+.inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--focus-ring)}
 td .inp{padding:6px 10px;border-radius:8px}
 select.inp{padding-right:6px}
 .lbl{font-size:12px;color:var(--mute);font-weight:500;margin-bottom:6px;display:block}
@@ -111,11 +118,11 @@ select.inp{padding-right:6px}
 .citem.off{opacity:.45}
 .citem .p{font-weight:600;font-size:13.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .citem .m{color:var(--mute);font-size:12px;margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.rtab td{font-size:13px}
+.rtab td{font-size:14px}
 .rtab tr.gh td{background:var(--bg);color:var(--ink);font-weight:600;font-size:13px;padding:10px 12px;border:0}
 .rtab tr.gh td span{color:var(--mute);font-weight:400;margin-left:4px}
-.rtab tr.warn td{background:rgba(255,149,0,.06)}
-.rtab tr.x td{color:var(--mute2)}
+.rtab tr.warn td{background:var(--warn-row)}
+.rtab tr.x td{color:var(--mute)}
 .rtab select{max-width:230px}
 .why{font-size:12px;color:var(--mute);max-width:220px}
 
@@ -128,12 +135,12 @@ select.inp{padding-right:6px}
 .cats{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .cat h3{margin:0 0 12px;font-size:17px;font-weight:600;letter-spacing:-.02em;color:var(--ink);display:flex;align-items:center;gap:8px}
 .cat h3 span{margin-left:auto;font-size:12px;color:var(--mute);font-weight:400;letter-spacing:0}
-.bar{height:4px;background:#E8E8ED;border-radius:4px;overflow:hidden;min-width:90px}
+.bar{height:4px;background:var(--track);border-radius:4px;overflow:hidden;min-width:90px}
 .bar i{display:block;height:100%;border-radius:4px}
-.cline{display:grid;grid-template-columns:1fr 80px 150px 52px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.cline{display:grid;grid-template-columns:1fr 80px 150px 52px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2);font-size:14px}
 .cline:last-child{border:0}
-.cline .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute2);font-size:12px}
-.cline .v b{color:var(--ink);font-size:13px}
+.cline .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+.cline .v b{color:var(--ink);font-size:14px}
 .seg{display:inline-flex;background:rgba(118,118,128,.12);border-radius:9px;padding:2px}
 .seg button{border:0;background:none;padding:5px 14px;border-radius:7px;font-size:13px;color:var(--ink);transition:background .2s var(--ease)}
 .seg button.on{background:#fff;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
@@ -141,22 +148,22 @@ select.inp{padding-right:6px}
 /* 본부 양식 */
 .xwrap{overflow:auto;border:0;border-radius:var(--r-lg);background:var(--card);max-height:calc(100vh - 210px)}
 .xt{border-collapse:separate;border-spacing:0;min-width:100%}
-.xt th,.xt td{padding:0;border-bottom:1px solid var(--line2);font-size:12.5px;white-space:nowrap}
-.xt thead th{position:sticky;top:0;background:#FBFBFD;color:var(--ink);font-weight:600;padding:12px 8px;z-index:2;text-align:center;border-bottom:1px solid var(--line)}
-.xt thead th small{display:block;color:var(--mute);font-weight:400;font-size:11px}
+.xt th,.xt td{padding:0;border-bottom:1px solid var(--line2);font-size:13px;white-space:nowrap}
+.xt thead th{position:sticky;top:0;background:var(--card-alt);color:var(--ink);font-weight:600;padding:12px 8px;z-index:2;text-align:center;border-bottom:1px solid var(--line)}
+.xt thead th small{display:block;color:var(--mute);font-weight:400;font-size:12px}
 .xt .l{position:sticky;left:0;background:#fff;z-index:1;padding:6px 12px;min-width:180px;text-align:left}
-.xt thead .l{z-index:3;background:#FBFBFD}
+.xt thead .l{z-index:3;background:var(--card-alt)}
 .xt tr.g td{background:var(--bg);color:var(--ink);font-weight:600;padding:8px 12px}
 .xt tr.g td.l{background:var(--bg)}
-.xt td input,.xt td textarea{border:0;background:transparent;width:96px;padding:8px;text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums;border-radius:6px}
+.xt td input,.xt td textarea{border:0;background:transparent;width:96px;padding:8px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;border-radius:6px}
 .xt td input.tx{text-align:left;width:130px}
-.xt td input.auto{background:rgba(255,204,0,.14)}
-.xt td input.fill{background:rgba(11,59,96,.08)}
+.xt td input.auto{background:var(--auto-bg)}
+.xt td input.fill{background:var(--accent-tint)}
 .xt td input:focus,.xt td textarea:focus{outline:2px solid var(--accent);outline-offset:-2px;background:#fff}
-.xt td textarea{text-align:left;width:150px;height:84px;resize:vertical;font-size:11.5px}
+.xt td textarea{text-align:left;width:150px;height:84px;resize:vertical;font-size:12.5px}
 .xt td.sum{font-weight:600;text-align:right;padding:6px 12px;min-width:80px;font-variant-numeric:tabular-nums}
 .xt td.gap{text-align:right;padding:6px 12px;min-width:72px;font-weight:500;font-variant-numeric:tabular-nums}
-.down{color:var(--red)}.up{color:var(--blue)}
+.down{color:var(--red)}.up{color:var(--accent)}
 
 /* 고객 리포트 (A4) */
 .paper{width:794px;margin:0 auto;background:#fff;border-radius:4px;box-shadow:0 2px 24px rgba(0,0,0,.06);padding:0 0 40px}
@@ -177,7 +184,7 @@ select.inp{padding-right:6px}
 .ptab td{padding:5px 8px}
 .ptab td.c{color:var(--ink);font-weight:600;background:none;white-space:nowrap}
 .op{background:var(--bg);border:0;border-radius:12px;padding:16px 18px;white-space:pre-wrap;font-size:13px;line-height:1.7;min-height:60px}
-.pf{font-size:10.5px;color:var(--mute2);margin-top:28px;line-height:1.6}
+.pf{font-size:10.5px;color:var(--mute);margin-top:28px;line-height:1.6}
 .ctl{width:794px;margin:0 auto 24px}
 
 /* 공통 */
@@ -220,11 +227,11 @@ select.inp{padding-right:6px}
 .rmini{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0;font-size:12.5px;color:var(--ink2);text-align:center}
 .rmini .rw{position:relative;width:64px;height:64px}
 .rmini .rw b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
-.rmini .rw b small{font-size:9px;font-weight:600;color:var(--mute)}
+.rmini .rw b small{font-size:11px;font-weight:600;color:var(--mute)}
 .ring{transform:rotate(-90deg)}
 .ring circle{fill:none}
-.ring .tr{stroke:#E8E8ED}
-.ring .pg{stroke:var(--aqua);stroke-linecap:round}
+.ring .tr{stroke:var(--track)}
+.ring .pg{stroke:var(--accent);stroke-linecap:round}
 .ring .pg.zero{stroke:transparent}
 .paper .hero{padding:28px 0 8px;margin:0;background:none}
 .paper .hero-big{font-size:36px}
@@ -248,7 +255,7 @@ select.inp{padding-right:6px}
 .b-rate .rw{position:relative;width:112px;height:112px;flex:none}
 .b-rate .rw b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;letter-spacing:-.03em}
 .b-rate .rw b small{font-size:14px;margin-left:1px}
-.b-rate .ring .tr{stroke:rgba(255,255,255,.14)}
+.b-rate .ring .tr{stroke:rgba(255,255,255,.14)}.b-rate .ring .pg{stroke:var(--aqua)}
 .b-rate p{margin:0;font-size:13px;color:rgba(255,255,255,.7);line-height:1.5}
 .b-rate p b{color:#fff;font-weight:600}
 .b-prem{grid-column:4/5;grid-row:2}.b-sil{grid-column:5/6;grid-row:2}.b-ren{grid-column:6/7;grid-row:2}
@@ -278,7 +285,7 @@ select.inp{padding-right:6px}
 .anim .bt:nth-child(n+5){animation-delay:.16s}.anim .bt:nth-child(n+8){animation-delay:.22s}
 
 /* ===== 쉬운 말 리포트 ===== */
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--mute);margin:4px 0 0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:4px 0 0}
 .legend b{color:var(--ink);font-weight:600}
 .etab{font-size:12px}
 .etab th{color:var(--mute);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--ink);font-size:11px}
@@ -286,11 +293,11 @@ select.inp{padding-right:6px}
 .etab tr.eg td{background:var(--bg);padding:10px 10px;border:0}
 .etab tr.eg b{font-size:13px;color:var(--ink)}
 .etab tr.eg span{color:var(--mute);margin-left:8px;font-size:11.5px}
-.etab .orig{display:block;font-size:10px;color:var(--mute2);margin-top:1px}
+.etab .orig{display:block;font-size:10px;color:var(--mute);margin-top:1px}
 .etab .num{white-space:nowrap}
 @media print{.etab tr.eg td{-webkit-print-color-adjust:exact;print-color-adjust:exact}.etab tr.eg{break-after:avoid}}
 .inc{display:block;font-size:10.5px;color:var(--mute);font-weight:400}
-.stdt td{padding:5px 8px}.stdt tr.g td{font-weight:700;color:var(--navy);padding-top:12px}.inp.std{width:110px;padding:5px 8px;text-align:right}
+.stdt td{padding:5px 8px}.stdt tr.g td{font-weight:700;color:var(--ink);padding-top:12px}.inp.std{width:110px;padding:5px 8px;text-align:right}
 
 /* ===== 모바일 (폭 820px 이하) ===== */
 @media screen and (max-width:820px){
@@ -299,7 +306,7 @@ select.inp{padding-right:6px}
   #side{width:100%;height:auto;position:sticky;top:0;z-index:50;padding:10px 12px 8px;border-right:0;border-bottom:1px solid var(--line);flex-direction:column}
   .brand{padding:0 2px 8px}
   .brand img{width:28px;height:28px}
-  .brand b{font-size:14px}.brand small{font-size:11px}
+  .brand b{font-size:14px}.brand small{font-size:12px}
   #nav{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
   #nav::-webkit-scrollbar{display:none}
   #nav .ngrp{display:none}
@@ -323,13 +330,25 @@ select.inp{padding-right:6px}
   .b-prem,.b-sil,.b-ren,.b-key{grid-column:auto!important}
   .b-main{padding:24px 20px}
   .rings,.b-rest .rings{grid-template-columns:repeat(4,1fr)}
-  table{font-size:12.5px}
+  table{font-size:13px}
   #modal .box{width:calc(100vw - 24px);max-height:88vh;overflow:auto}
   .paper,.ctl{width:auto;max-width:100%}
   .paper{overflow-x:auto}
   .ph{padding:28px 20px 20px}
   .ph img{position:static!important;display:block;width:40px!important;height:40px!important;margin-bottom:10px}
   .ph h2{font-size:22px}
+}
+
+/* ===== 접근성: 키보드 포커스 표시 ===== */
+:where(button,a,summary,select,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#nav button:focus-visible,.seg button:focus-visible,.citem:focus-visible{outline-offset:-2px}
+#nav button i svg{display:block;margin:0 auto}
+@media screen and (max-width:820px){
+  /* 휴대폰: 손가락으로 누르기 충분한 크기 (40px 이상) */
+  .btn,.btn.sm,.sbtn,.sbtn.gold,#nav button,#nav .navlink,.seg button{min-height:40px}
+  .btn.sm{padding:8px 14px}
+  #nav button,#nav .navlink{display:inline-flex;align-items:center}
+  .inp,select.inp{min-height:40px}
 }
 </style>
 </head>
@@ -346,8 +365,8 @@ select.inp{padding-right:6px}
     <button data-v="xl"><i>6</i>본부 양식<em>엑셀</em></button>
     <button data-v="rep"><i>7</i>고객 리포트</button>
     <div class="ngrp" style="margin-top:14px">설정</div>
-    <button data-v="std"><i>⚙</i>내 권장 기준</button>
-    <button data-v="terms"><i>§</i>약관 사전</button>
+    <button data-v="std"><i><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></i>내 권장 기준</button>
+    <button data-v="terms"><i><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></i>약관 사전</button>
   </nav>
   <div class="cust">
     <div class="nm" id="cNm">새 고객</div>
@@ -1404,11 +1423,11 @@ function vRev() {
   }).join('');
   const rows = c.riders.map(r => {
     const k = r.k || {}, cls = needs(r) ? 'warn' : (!r.ov && (k.how === '제외' || k.how === '양식에 없음') ? 'x' : '');
-    const cl = r.cl ? esc(r.cl) : (r.mcl && r.mcl !== '기타' ? '<span style="color:#8C1D40">' + esc(r.mcl) + '</span>' : '<span style="color:#bbb">-</span>');
-    return `<tr class="${cls}"><td><input class="inp" data-rid="${r.id}" data-f="nm" value="${esc(r.nm)}" style="min-width:220px"></td><td style="font-size:12px">${cl}</td><td><input class="inp num" data-rid="${r.id}" data-f="amt" value="${fmt(r.amt)}" style="width:90px"></td><td>${rowSelect(r)}</td><td>${chipOf(r)}<div class="why">${esc(r.ov ? '' : (k.why || (k.how === '양식에 없음' ? '본부 양식에 해당 칸 없음' : k.src) || ''))}</div></td><td><button class="btn sm del" data-del="${r.id}" title="담보 삭제">✕</button></td></tr>`;
+    const cl = r.cl ? esc(r.cl) : (r.mcl && r.mcl !== '기타' ? '<span style="color:var(--wine)">' + esc(r.mcl) + '</span>' : '<span style="color:var(--mute)">-</span>');
+    return `<tr class="${cls}"><td><input class="inp" data-rid="${r.id}" data-f="nm" value="${esc(r.nm)}" style="min-width:220px"></td><td style="font-size:12px">${cl}</td><td><input class="inp num" data-rid="${r.id}" data-f="amt" value="${fmt(r.amt)}" style="width:90px"></td><td>${rowSelect(r)}</td><td>${chipOf(r)}<div class="why">${esc(r.ov ? '' : (k.why || (k.how === '양식에 없음' ? '본부 양식에 해당 칸 없음' : k.src) || ''))}</div></td><td><button class="btn sm del" data-del="${r.id}" title="담보 삭제" aria-label="담보 삭제">✕</button></td></tr>`;
   }).join('');
   const memo = c._a ? c._a.memo : '';
-  return `<div class="kick">STEP 2</div><div class="row"><h1>검수</h1><span class="right"></span><button class="btn" data-go="sum">보장 현황 보기 →</button></div><p class="sub">자동으로 읽은 계약과 담보예요. <b style="color:#8A5B00">확인 필요</b> 줄은 어느 칸에 넣을지 판단하지 못한 담보라 직접 골라 주세요. <b>양식 밖</b>은 본부 양식에 칸이 없는 담보(반려동물·교통상해입원일당 등)예요. 금액·이름·칸을 고치면 바로 반영돼요. (금액 단위: 만원)</p>
+  return `<div class="kick">STEP 2</div><div class="row"><h1>검수</h1><span class="right"></span><button class="btn" data-go="sum">보장 현황 보기 →</button></div><p class="sub">자동으로 읽은 계약과 담보예요. <b style="color:var(--amber)">확인 필요</b> 줄은 어느 칸에 넣을지 판단하지 못한 담보라 직접 골라 주세요. <b>양식 밖</b>은 본부 양식에 칸이 없는 담보(반려동물·교통상해입원일당 등)예요. 금액·이름·칸을 고치면 바로 반영돼요. (금액 단위: 만원)</p>
   <div class="rv"><div class="clist">${list}<button class="citem" data-a="addc" style="text-align:center;color:var(--mute)">+ 계약 직접 추가</button></div>
   <div class="card">
     <div class="grid g6" style="margin-bottom:12px">
@@ -1430,8 +1449,8 @@ function altPanel(c) {
   const ks = Object.keys(c.alt || {}); if (!ks.length) return '';
   const fill = c._fill || [], diff = c._diff || [];
   const line = (r, a, b, k) => `<tr><td>${esc(rowName(r))}</td><td class="num">${a == null ? '-' : fmt(a)}</td><td class="num">${b == null ? '-' : fmt(b)}</td><td style="font-size:12px;color:var(--mute)">${k}</td></tr>`;
-  return `<div class="card" style="margin-top:14px;background:#F7F9FD;border-color:#D9E1F2">
-    <div class="row" style="margin-bottom:6px"><b style="color:var(--navy)">다른 리포트와 맞춰 보기</b><span class="chip ${c.src === 'KB손보' ? 'kb' : c.src === '메리츠' ? 'mz' : 'lt'}">기준 ${esc(c.src)}</span>${ks.map(k => `<span class="chip">${esc(k)}</span>`).join('')}
+  return `<div class="card" style="margin-top:14px;background:var(--info-bg);border-color:var(--info-line)">
+    <div class="row" style="margin-bottom:6px"><b style="color:var(--ink)">다른 리포트와 맞춰 보기</b><span class="chip ${c.src === 'KB손보' ? 'kb' : c.src === '메리츠' ? 'mz' : 'lt'}">기준 ${esc(c.src)}</span>${ks.map(k => `<span class="chip">${esc(k)}</span>`).join('')}
       <span class="right"></span><label class="row" style="gap:6px;font-size:13px"><input type="checkbox" data-c="fill" ${c.fill !== false ? 'checked' : ''}>기준 리포트의 빈 칸을 다른 리포트로 채우기</label></div>
     ${!fill.length && !diff.length ? '<div style="color:var(--green);font-size:13px">✓ 모든 리포트의 금액이 같아요.</div>' : `<table><thead><tr><th>칸</th><th class="num">기준(${esc(c.src)})</th><th class="num">다른 리포트</th><th>처리</th></tr></thead><tbody>
       ${fill.map(f => line(f.row, null, f.v, `${esc(f.kind)} 값으로 채움`)).join('')}${diff.map(d => line(d.row, d.p, d.v, d.p == null ? `${esc(d.kind)}에만 있음 · 넣지 않음` : d.v == null ? `${esc(d.kind)}에는 없음 · 기준 값 사용` : `${esc(d.kind)} 금액이 다름 · 기준 값 사용`)).join('')}</tbody></table>`}
@@ -1575,7 +1594,7 @@ function vSum() {
     const sgl = cat === '실손 의료비' ? C.cols.filter(k => k.silson).map(k => `<span class="chip me" style="margin:0 4px 4px 0" title="${esc(k.silson.pay)}">${esc(k.c.insurer)} · ${esc(k.silson.kind + k.silson.gen)} · ${esc(k.silson.pay)}</span>`).join('') : '';
     return `<div class="card cat"><h3>${esc(cat)}<span>${ok}/${tgt} 충족</span></h3>${sgl ? `<div style="margin:-2px 0 6px">${sgl}</div>` : ''}${its.map(i => {
       const j = judge(i.r), rec = recOf(i.r), cur = C.tot[i.r] || 0, p = rec ? Math.min(100, cur / rec * 100) : 0;
-      const col = j.k === 'ok' ? 'var(--green)' : j.k === 'low' ? 'var(--amber)' : '#D2D2D7';
+      const col = j.k === 'ok' ? 'var(--green)' : j.k === 'low' ? 'var(--amber)' : 'var(--line-strong)';
       return `<div class="cline"><span>${esc(i.n)}${incNote(i.r)}</span><div class="bar"><i style="width:${p}%;background:${col}"></i></div><span class="v"><b>${cur ? man(cur) : '-'}</b> / ${man(rec)}</span><span class="chip ${j.cls}" style="text-align:center">${j.t}</span></div>`;
     }).join('')}</div>`;
   }).join('');
@@ -1649,7 +1668,7 @@ function vRep() {
   const tab = cats => `<table class="ptab"><thead><tr><th>구분</th><th>보장 항목</th><th class="num">권장</th><th class="num">현재</th><th style="text-align:center">판정</th></tr></thead><tbody>` + cats.map(cat => {
     const its = ITEMS.filter(i => i.cat === cat);
     const sgc = cat === '실손 의료비' ? [...new Set(C.cols.filter(k => k.silson).map(k => k.silson.kind + k.silson.gen))].join('<br>') : '';
-    return its.map((i, n) => { const j = judge(i.r), cur = C.tot[i.r] || 0; return `<tr>${n === 0 ? `<td class="c" rowspan="${its.length}">${esc(cat).replace(' ', '<br>')}${sgc ? `<div style="font-weight:500;font-size:10.5px;color:var(--blue);margin-top:3px">${sgc}</div>` : ''}</td>` : ''}<td>${esc(i.n)}${incNote(i.r)}</td><td class="num">${man(recOf(i.r))}</td><td class="num"><b>${cur ? man(cur) : '-'}</b></td><td style="text-align:center"><span class="chip ${j.cls}">${j.t}</span></td></tr>`; }).join('');
+    return its.map((i, n) => { const j = judge(i.r), cur = C.tot[i.r] || 0; return `<tr>${n === 0 ? `<td class="c" rowspan="${its.length}">${esc(cat).replace(' ', '<br>')}${sgc ? `<div style="font-weight:500;font-size:10.5px;color:var(--accent);margin-top:3px">${sgc}</div>` : ''}</td>` : ''}<td>${esc(i.n)}${incNote(i.r)}</td><td class="num">${man(recOf(i.r))}</td><td class="num"><b>${cur ? man(cur) : '-'}</b></td><td style="text-align:center"><span class="chip ${j.cls}">${j.t}</span></td></tr>`; }).join('');
   }).join('') + '</tbody></table>';
   const half = CATS.indexOf('수술비');
   const catRows = `<div class="two">${tab(CATS.slice(0, half))}${tab(CATS.slice(half))}</div>`;
@@ -1950,7 +1969,7 @@ function copyText(t) {
 function termsOpen(c) {
   const hits = termHits(c), g = gongsiOf(c.insurer), key = termKey(c.product);
   if (!hits.length) missAdd(c);
-  const kind = e => esc(e.kind || '약관') + (e.from || e.to ? ` · 판매 ${esc(e.from || '')}~${esc(e.to || '')}` : '') + (termFit(e, c.joinDate) === 2 ? ' · <b style="color:#B7791F">가입 시기와 다른 판이라 내용이 다를 수 있어요</b>' : '');
+  const kind = e => esc(e.kind || '약관') + (e.from || e.to ? ` · 판매 ${esc(e.from || '')}~${esc(e.to || '')}` : '') + (termFit(e, c.joinDate) === 2 ? ' · <b style="color:var(--amber)">가입 시기와 다른 판이라 내용이 다를 수 있어요</b>' : '');
   const link = (x, main) => `<a href="${esc(x.url)}" data-gs="${esc(x.url)}" class="btn sm${main ? ' pri' : ''}" target="_blank" rel="noopener" style="text-decoration:none">${esc(x.k)}${main ? ' 공시실로 바로가기' : ''}</a>`;
   $('mbox').innerHTML = `<h3>약관 찾기</h3>
     <div style="font-size:13px;color:var(--mute);margin-bottom:10px">${esc(c.insurer || '보험사 없음')} · ${esc(c.product || '상품명 없음')}${c.joinDate ? ' · ' + esc(c.joinDate) + ' 가입' : ''}</div>
@@ -2042,18 +2061,18 @@ function vDx() {
   const rows = [...new Set([].concat(...F.map(f => f.rows)).concat(ITEMS.filter(i => ['no', 'low'].includes(judge(i.r).k) && recOf(i.r) >= 1000).map(i => i.r)))];
   const insAll = INS_ORDER.filter(i => DICT.entries.some(e => e.ins === i));
   const top = F.slice(0, 3), rest = F.slice(3);
-  const card = f => `<div class="card" style="padding:14px 16px;border-left:4px solid ${f.lv === 3 ? 'var(--red)' : f.lv === 2 ? 'var(--amber)' : 'var(--blue)'};border-radius:0 12px 12px 0"><div class="row" style="gap:8px"><span class="chip ${LV[f.lv][1]}">${LV[f.lv][0]}</span><b style="font-size:15px">${esc(f.t)}</b></div><div style="color:var(--mute);margin-top:6px;font-size:13px;line-height:1.55">${esc(f.d || '')}</div></div>`;
+  const card = f => `<div class="card" style="padding:14px 16px;border-left:4px solid ${f.lv === 3 ? 'var(--red)' : f.lv === 2 ? 'var(--amber)' : 'var(--accent)'};border-radius:0 12px 12px 0"><div class="row" style="gap:8px"><span class="chip ${LV[f.lv][1]}">${LV[f.lv][0]}</span><b style="font-size:15px">${esc(f.t)}</b></div><div style="color:var(--mute);margin-top:6px;font-size:13px;line-height:1.55">${esc(f.d || '')}</div></div>`;
   const guide = rows.map(r => {
     const g = guideFor(r).filter(x => dxIns === '전체' || x.ins === dxIns), cur = C.tot[r] || 0, rec = recOf(r);
-    return `<div class="card" style="margin-bottom:10px"><div class="row" style="margin-bottom:8px"><b style="color:var(--navy)">${esc(IT[r].cat)} · ${esc(IT[r].n)}</b><span class="chip ${cur ? 'warn' : 'no'}">${cur ? '부족' : '없음'}</span><span style="color:var(--mute);font-size:12.5px">현재 ${cur ? man(cur) : '-'} / 권장 ${man(rec)}${cur < rec ? ` → <b style="color:var(--red)">${man(rec - cur)} 보완</b>` : ''}</span><span class="right"></span><button class="btn sm" data-copy="g${r}">복사</button></div>
-      ${g.length ? `<table style="font-size:13px"><tbody>${g.map(x => `<tr><td style="width:90px"><b>${esc(x.ins)}</b></td><td>${x.list.map(e => `<div style="margin:2px 0">${e.ok ? '<span class="chip ok" style="font-size:11px">설계창 확인</span> ' : '<span class="chip x" style="font-size:11px">확인 전</span> '}${esc(e.nm)} <span style="color:var(--mute);font-size:11.5px">· ${esc(e.prod)} · ${esc(e.src)}</span></div>`).join('')}</td></tr>`).join('')}</tbody></table>` : `<div style="color:var(--mute);font-size:13px">${dxIns === '전체' ? '아직 이 항목의 회사별 담보명이 사전에 없어요.' : esc(dxIns) + ' 담보명이 사전에 아직 없어요.'}</div>`}
+    return `<div class="card" style="margin-bottom:10px"><div class="row" style="margin-bottom:8px"><b style="color:var(--ink)">${esc(IT[r].cat)} · ${esc(IT[r].n)}</b><span class="chip ${cur ? 'warn' : 'no'}">${cur ? '부족' : '없음'}</span><span style="color:var(--mute);font-size:12.5px">현재 ${cur ? man(cur) : '-'} / 권장 ${man(rec)}${cur < rec ? ` → <b style="color:var(--red)">${man(rec - cur)} 보완</b>` : ''}</span><span class="right"></span><button class="btn sm" data-copy="g${r}">복사</button></div>
+      ${g.length ? `<table style="font-size:13px"><tbody>${g.map(x => `<tr><td style="width:90px"><b>${esc(x.ins)}</b></td><td>${x.list.map(e => `<div style="margin:2px 0">${e.ok ? '<span class="chip ok" style="font-size:12px">설계창 확인</span> ' : '<span class="chip x" style="font-size:12px">확인 전</span> '}${esc(e.nm)} <span style="color:var(--mute);font-size:12px">· ${esc(e.prod)} · ${esc(e.src)}</span></div>`).join('')}</td></tr>`).join('')}</tbody></table>` : `<div style="color:var(--mute);font-size:13px">${dxIns === '전체' ? '아직 이 항목의 회사별 담보명이 사전에 없어요.' : esc(dxIns) + ' 담보명이 사전에 아직 없어요.'}</div>`}
       <textarea id="g${r}" hidden>${esc(guideText(r))}</textarea></div>`;
   }).join('');
   return `<div class="kick">STEP 4</div><div class="row"><h1>진단 · 보완</h1><span class="right"></span><button class="btn" data-go="call">연락 명분 →</button></div>
   <p class="sub">본부 기준으로 찾은 핵심 문제와, 부족한 보장을 채울 때 <b>회사별 설계창에서 고를 담보명</b>이에요.</p>
   <div class="grid g3" style="margin-bottom:14px">${top.map(card).join('') || '<div class="card">큰 문제가 보이지 않아요.</div>'}</div>
-  ${rest.length ? `<details style="margin-bottom:18px"><summary style="cursor:pointer;color:var(--navy);font-weight:600">그 밖의 점검 사항 ${rest.length}개</summary><div class="grid" style="margin-top:10px">${rest.map(card).join('')}</div></details>` : ''}
-  <div class="row" style="margin:6px 0 12px"><h3 style="margin:0;color:var(--navy)">보완 가이드</h3><span style="color:var(--mute);font-size:13px">설계할 회사</span><select class="inp" id="dxIns" style="width:auto;padding:6px 10px"><option>전체</option>${insAll.map(i => `<option ${dxIns === i ? 'selected' : ''}>${esc(i)}</option>`).join('')}</select><span class="right"></span><button class="btn sm" data-copy="dxAll">진단 전체 복사</button></div>
+  ${rest.length ? `<details style="margin-bottom:18px"><summary style="cursor:pointer;color:var(--ink);font-weight:600">그 밖의 점검 사항 ${rest.length}개</summary><div class="grid" style="margin-top:10px">${rest.map(card).join('')}</div></details>` : ''}
+  <div class="row" style="margin:6px 0 12px"><h3 style="margin:0;color:var(--ink)">보완 가이드</h3><span style="color:var(--mute);font-size:13px">설계할 회사</span><select class="inp" id="dxIns" style="width:auto;padding:6px 10px"><option>전체</option>${insAll.map(i => `<option ${dxIns === i ? 'selected' : ''}>${esc(i)}</option>`).join('')}</select><span class="right"></span><button class="btn sm" data-copy="dxAll">진단 전체 복사</button></div>
   ${guide || '<div class="card">부족한 보장이 없어요.</div>'}
   <textarea id="dxAll" hidden>${esc(dxText())}</textarea>
   <div class="note" style="margin-top:14px">담보명 사전은 약관과 보장분석 리포트에서 모은 <b>초안</b>이에요(사전 갱신 ${esc(DICT.updated || '')}). 「확인 전」 담보는 실제 설계창 이름과 다를 수 있으니, 설계창에서 확인되면 알려 주세요. 사전에 반영해 「설계창 확인」으로 바꿔요.</div>`;
@@ -2111,7 +2130,7 @@ function events() {
 function vCall() {
   if (!S.contracts.length) return emptyV();
   const E = events(), soon = E.filter(e => e.dd <= 365), later = E.filter(e => e.dd > 365);
-  const row = e => `<tr><td style="white-space:nowrap"><b>${ymd(e.d)}</b><div style="font-size:11.5px;color:${e.dd <= 60 ? 'var(--red)' : 'var(--mute)'}">${e.dd === 0 ? '오늘' : 'D-' + e.dd}</div></td><td><span class="chip ${e.k === '상령일' ? 'no' : e.k === '만기' ? 'warn' : e.k === '납입 완료' ? 'ok' : 'me'}">${esc(e.k)}</span></td><td style="white-space:nowrap">${esc(e.who)}</td><td style="font-size:13px;color:#444">${esc(e.t)}</td></tr>`;
+  const row = e => `<tr><td style="white-space:nowrap"><b>${ymd(e.d)}</b><div style="font-size:12px;color:${e.dd <= 60 ? 'var(--red)' : 'var(--mute)'}">${e.dd === 0 ? '오늘' : 'D-' + e.dd}</div></td><td><span class="chip ${e.k === '상령일' ? 'no' : e.k === '만기' ? 'warn' : e.k === '납입 완료' ? 'ok' : 'me'}">${esc(e.k)}</span></td><td style="white-space:nowrap">${esc(e.who)}</td><td style="font-size:13px;color:var(--ink2)">${esc(e.t)}</td></tr>`;
   const needBirth = !S.sang && !parseBirth(S.birth);
   return `<div class="kick">STEP 5</div><div class="row"><h1>연락 명분</h1><span class="right"></span><button class="btn pri" data-copy="callTxt">카톡용 복사</button><button class="btn" data-go="xl">본부 양식 →</button></div>
   <p class="sub">이 고객에게 다시 연락할 날짜와 이유예요. 「카톡용 복사」를 눌러 내 카카오톡에 붙여 두면 고객 정보 찾아볼 때 쓸 수 있어요.</p>
@@ -2122,8 +2141,8 @@ function vCall() {
     <div><label class="lbl">연락처 메모 (선택)</label><input class="inp" data-s="contact" value="${esc(S.contact || '')}" placeholder="예) 010-0000-0000"></div>
   </div>
   ${needBirth ? '<div class="note" style="margin-bottom:12px">상령일을 계산하려면 <b>생년월일</b>을 넣어 주세요. 롯데 리포트를 함께 넣으면 상령일이 자동으로 들어가요.</div>' : ''}
-  <div class="card"><b style="color:var(--navy)">앞으로 1년</b><table style="margin-top:6px"><tbody>${soon.map(row).join('') || '<tr><td style="color:var(--mute)">1년 안에 잡힌 일정이 없어요.</td></tr>'}</tbody></table></div>
-  ${later.length ? `<details style="margin-top:12px"><summary style="cursor:pointer;color:var(--navy);font-weight:600">1년 이후 일정 ${later.length}개</summary><div class="card" style="margin-top:8px"><table><tbody>${later.map(row).join('')}</tbody></table></div></details>` : ''}
+  <div class="card"><b style="color:var(--ink)">앞으로 1년</b><table style="margin-top:6px"><tbody>${soon.map(row).join('') || '<tr><td style="color:var(--mute)">1년 안에 잡힌 일정이 없어요.</td></tr>'}</tbody></table></div>
+  ${later.length ? `<details style="margin-top:12px"><summary style="cursor:pointer;color:var(--ink);font-weight:600">1년 이후 일정 ${later.length}개</summary><div class="card" style="margin-top:8px"><table><tbody>${later.map(row).join('')}</tbody></table></div></details>` : ''}
   <label class="lbl" style="margin-top:16px">카톡용 메모 (직접 고쳐도 돼요)</label><textarea class="inp" id="callTxt" rows="12" style="font-size:13px;line-height:1.55">${esc(callText())}</textarea>`;
 }
 function callText() {
@@ -2330,21 +2349,21 @@ function covBox(x) {
   const tm = PS.map((_, i) => { const r = x.by[i]; if (!r || !r.cov) return null; const m = {}; (r.terms || []).forEach(t => { (m[t.k] = m[t.k] || []).push(t.v); }); return m; });
   const ks = ['감액', '면책', '횟수', '한도', '병원', '급여', '조건', '대상'].filter(k => tm.some(m => m && m[k]));
   const dk = new Set((x.tdiff || []).map(d => d.k));
-  const tbl = ks.length ? `<table style="font-size:12px;margin-top:4px"><tr><th style="padding:3px 6px"></th>${PS.map((_, i) => `<th style="padding:3px 6px;text-align:center">${PL(i)}안</th>`).join('')}</tr>${ks.map(k => `<tr${dk.has(k) ? ' style="background:#FFF6E0"' : ''}><td style="padding:3px 6px;white-space:nowrap">${dk.has(k) ? '<b style="color:#B7791F">' + k + '</b>' : k}</td>${tm.map(m => `<td style="padding:3px 6px;text-align:center">${m ? esc((m[k] || []).join(' · ') || '언급 없음') : '<span style="color:#bbb">글 없음</span>'}</td>`).join('')}</tr>`).join('')}</table>` : '<div style="font-size:12px;color:var(--mute)">감액·면책·횟수 같은 조건 문구는 찾지 못했어요.</div>';
-  const raw = PS.map((_, i) => { const r = x.by[i]; return r && r.cov ? `<div style="margin-top:6px"><b>${PL(i)}안 원문</b><div style="white-space:pre-wrap;font-size:11.5px;color:#444;background:#F5F5F7;border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-height:180px;overflow:auto">${esc(r.cov)}</div></div>` : (r ? `<div style="margin-top:6px;font-size:11.5px;color:var(--mute)">${PL(i)}안: 설계서에 보장 내용 글이 없어요 (청약서·요약표).</div>` : ''); }).join('');
-  return `<details style="margin-top:4px"${x.tdiff && x.tdiff.length ? ' open' : ''}><summary style="cursor:pointer;font-size:12px;color:var(--navy)">보장 내용 비교${x.tdiff && x.tdiff.length ? ` · <b style="color:#B7791F">다른 조건 ${x.tdiff.length}개</b>` : ''}</summary>${tbl}<details style="margin-top:4px"><summary style="cursor:pointer;font-size:11.5px;color:var(--mute)">원문 보기</summary>${raw}</details></details>`;
+  const tbl = ks.length ? `<table style="font-size:12px;margin-top:4px"><tr><th style="padding:3px 6px"></th>${PS.map((_, i) => `<th style="padding:3px 6px;text-align:center">${PL(i)}안</th>`).join('')}</tr>${ks.map(k => `<tr${dk.has(k) ? ' style="background:var(--warn-bg)"' : ''}><td style="padding:3px 6px;white-space:nowrap">${dk.has(k) ? '<b style="color:var(--amber)">' + k + '</b>' : k}</td>${tm.map(m => `<td style="padding:3px 6px;text-align:center">${m ? esc((m[k] || []).join(' · ') || '언급 없음') : '<span style="color:var(--mute)">글 없음</span>'}</td>`).join('')}</tr>`).join('')}</table>` : '<div style="font-size:12px;color:var(--mute)">감액·면책·횟수 같은 조건 문구는 찾지 못했어요.</div>';
+  const raw = PS.map((_, i) => { const r = x.by[i]; return r && r.cov ? `<div style="margin-top:6px"><b>${PL(i)}안 원문</b><div style="white-space:pre-wrap;font-size:12px;color:var(--ink2);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-height:180px;overflow:auto">${esc(r.cov)}</div></div>` : (r ? `<div style="margin-top:6px;font-size:12px;color:var(--mute)">${PL(i)}안: 설계서에 보장 내용 글이 없어요 (청약서·요약표).</div>` : ''); }).join('');
+  return `<details style="margin-top:4px"${x.tdiff && x.tdiff.length ? ' open' : ''}><summary style="cursor:pointer;font-size:12px;color:var(--ink)">보장 내용 비교${x.tdiff && x.tdiff.length ? ` · <b style="color:var(--amber)">다른 조건 ${x.tdiff.length}개</b>` : ''}</summary>${tbl}<details style="margin-top:4px"><summary style="cursor:pointer;font-size:12px;color:var(--mute)">원문 보기</summary>${raw}</details></details>`;
 }
 function cmpSummaryHtml(rows) {
   const PS = S.plans || [], o = cmpSummary(rows);
   if (PS.length < 2) return '';
-  const blk = (t, body, c) => `<div style="margin-top:14px"><div style="font-size:12.5px;font-weight:700;color:${c || 'var(--navy)'};margin-bottom:6px">${t}</div>${body}</div>`;
-  const nm = x => `<span title="${esc(x.sim ? PS.map((_, i) => x.alias[i] ? PL(i) + ': ' + x.alias[i] : '').filter(Boolean).join(' / ') : x.name)}">${x.sim ? '<span style="color:#B7791F">≈</span> ' : ''}${esc(x.sn)}</span>`;
+  const blk = (t, body, c) => `<div style="margin-top:14px"><div style="font-size:12.5px;font-weight:700;color:${c || 'var(--ink)'};margin-bottom:6px">${t}</div>${body}</div>`;
+  const nm = x => `<span title="${esc(x.sim ? PS.map((_, i) => x.alias[i] ? PL(i) + ': ' + x.alias[i] : '').filter(Boolean).join(' / ') : x.name)}">${x.sim ? '<span style="color:var(--amber)">≈</span> ' : ''}${esc(x.sn)}</span>`;
   let h = '';
-  h += `<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">${o.price.map(p => `<div style="background:#F5F5F7;border-radius:10px;padding:10px 14px"><span style="font-size:12px;color:var(--mute)">월 보험료</span><div style="font-size:16px"><b>${PL(p.i)}안</b>이 <b style="color:#C0392B">${fmt(p.d)}원</b> 더 비싸요 <span style="color:var(--mute);font-size:13px">(+${p.pct}%)</span></div></div>`).join('')}
-    <div style="background:#F5F5F7;border-radius:10px;padding:10px 14px"><span style="font-size:12px;color:var(--mute)">같은 특약</span><div style="font-size:16px">금액·조건 같음 <b>${o.same}개</b></div></div></div>`;
-  if (o.only.length) h += blk('① 한쪽에만 있는 특약', `<div style="display:grid;grid-template-columns:repeat(${PS.length},1fr);gap:10px">${PS.map((_, i) => { const g = o.only.find(z => z.i === i); return `<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px"><div style="font-weight:700;margin-bottom:4px">${PL(i)}안에만</div>${g ? g.list.map(x => `<div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px;line-height:1.9">${nm(x)}<b style="white-space:nowrap">${amtTxt(x.by[i])}</b></div>`).join('') : '<div style="color:#bbb;font-size:13px">없음</div>'}</div>`; }).join('')}</div>`, '#B7791F');
-  if (o.amt.length) h += blk('② 같은 특약인데 금액이 다른 것', `<table style="font-size:13.5px"><thead><tr><th>특약</th>${PS.map((_, i) => `<th style="text-align:center;width:110px">${PL(i)}안</th>`).join('')}${PS.length === 2 ? '<th style="text-align:center;width:120px">차이</th>' : ''}</tr></thead><tbody>${o.amt.map(x => { const v = PS.map((_, i) => x.by[i].amt || 0), mx = Math.max(...v); return `<tr><td>${nm(x)}</td>${v.map(a => `<td style="text-align:center;${a === mx ? 'color:#C0392B;font-weight:700' : ''}">${man(a)}</td>`).join('')}${PS.length === 2 ? `<td style="text-align:center">${v[1] > v[0] ? 'B ▲' + man(v[1] - v[0]) : 'A ▲' + man(v[0] - v[1])}</td>` : ''}</tr>`; }).join('')}</tbody></table>`);
-  if (o.cond.length) h += blk('③ 같은 특약인데 조건이 다른 것', `<table style="font-size:13.5px"><thead><tr><th>특약</th>${PS.map((_, i) => `<th style="text-align:center">${PL(i)}안</th>`).join('')}</tr></thead><tbody>${o.cond.map(x => `<tr><td>${nm(x)}</td>${PS.map((_, i) => `<td style="text-align:center">${esc(condTxt(x, i) || '-')}</td>`).join('')}</tr>`).join('')}</tbody></table><div style="font-size:11.5px;color:var(--mute);margin-top:4px">보장 내용 글에서 자동으로 뽑은 조건이에요. 「특약별 비교」의 원문으로 꼭 확인해 주세요.</div>`);
+  h += `<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">${o.price.map(p => `<div style="background:var(--bg);border-radius:10px;padding:10px 14px"><span style="font-size:12px;color:var(--mute)">월 보험료</span><div style="font-size:16px"><b>${PL(p.i)}안</b>이 <b style="color:var(--red)">${fmt(p.d)}원</b> 더 비싸요 <span style="color:var(--mute);font-size:13px">(+${p.pct}%)</span></div></div>`).join('')}
+    <div style="background:var(--bg);border-radius:10px;padding:10px 14px"><span style="font-size:12px;color:var(--mute)">같은 특약</span><div style="font-size:16px">금액·조건 같음 <b>${o.same}개</b></div></div></div>`;
+  if (o.only.length) h += blk('① 한쪽에만 있는 특약', `<div style="display:grid;grid-template-columns:repeat(${PS.length},1fr);gap:10px">${PS.map((_, i) => { const g = o.only.find(z => z.i === i); return `<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px"><div style="font-weight:700;margin-bottom:4px">${PL(i)}안에만</div>${g ? g.list.map(x => `<div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px;line-height:1.9">${nm(x)}<b style="white-space:nowrap">${amtTxt(x.by[i])}</b></div>`).join('') : '<div style="color:var(--mute);font-size:13px">없음</div>'}</div>`; }).join('')}</div>`, 'var(--amber)');
+  if (o.amt.length) h += blk('② 같은 특약인데 금액이 다른 것', `<table style="font-size:13.5px"><thead><tr><th>특약</th>${PS.map((_, i) => `<th style="text-align:center;width:110px">${PL(i)}안</th>`).join('')}${PS.length === 2 ? '<th style="text-align:center;width:120px">차이</th>' : ''}</tr></thead><tbody>${o.amt.map(x => { const v = PS.map((_, i) => x.by[i].amt || 0), mx = Math.max(...v); return `<tr><td>${nm(x)}</td>${v.map(a => `<td style="text-align:center;${a === mx ? 'color:var(--red);font-weight:700' : ''}">${man(a)}</td>`).join('')}${PS.length === 2 ? `<td style="text-align:center">${v[1] > v[0] ? 'B ▲' + man(v[1] - v[0]) : 'A ▲' + man(v[0] - v[1])}</td>` : ''}</tr>`; }).join('')}</tbody></table>`);
+  if (o.cond.length) h += blk('③ 같은 특약인데 조건이 다른 것', `<table style="font-size:13.5px"><thead><tr><th>특약</th>${PS.map((_, i) => `<th style="text-align:center">${PL(i)}안</th>`).join('')}</tr></thead><tbody>${o.cond.map(x => `<tr><td>${nm(x)}</td>${PS.map((_, i) => `<td style="text-align:center">${esc(condTxt(x, i) || '-')}</td>`).join('')}</tr>`).join('')}</tbody></table><div style="font-size:12px;color:var(--mute);margin-top:4px">보장 내용 글에서 자동으로 뽑은 조건이에요. 「특약별 비교」의 원문으로 꼭 확인해 주세요.</div>`);
   if (o.detOnly) h += `<div style="margin-top:10px;font-size:12.5px;color:var(--mute)">가입금액은 같지만 세부 지급금액이 다른 특약 ${o.detOnly}개는 「특약별 비교」에서 볼 수 있어요.</div>`;
   if (o.lack.length) h += blk('기존 계약과 합치면', o.lack.map(l => `<div style="font-size:13.5px">${PL(l.i)}안: 부족·없음 칸 ${l.a}개 → <b>${l.b}개</b></div>`).join(''));
   return h;
@@ -2358,22 +2377,22 @@ function vCmp(part) {
   if (!PS.length) return part === 'det' ? head + '<div class="empty">먼저 「설계안 넣기」에서 설계서를 넣어 주세요.<br><br><button class="btn pri" data-go="cmp">설계안 넣기로</button></div>' : head + drop;
   const rows = compare(), sen = cmpSentences(rows);
   const sums = PS.map(planSummary);
-  const cols = PS.map((P, i) => `<th style="text-align:center">${PL(i)}안${P.pick ? ' <span class="chip ok">진행</span>' : ''}<div style="font-weight:400;font-size:11.5px">${esc(P.insurer)}</div></th>`).join('');
+  const cols = PS.map((P, i) => `<th style="text-align:center">${PL(i)}안${P.pick ? ' <span class="chip ok">진행</span>' : ''}<div style="font-weight:400;font-size:12px">${esc(P.insurer)}</div></th>`).join('');
   const sumT = `<table><thead><tr><th></th>${cols}</tr></thead><tbody>
     <tr><td>상품</td>${PS.map(P => `<td style="text-align:center;font-size:12.5px">${esc(shortProd(P.product) || P.product)}</td>`).join('')}</tr>
-    <tr><td>파일</td>${PS.map(P => `<td style="text-align:center;font-size:11.5px;color:var(--mute)">${esc(P.file)}</td>`).join('')}</tr>
+    <tr><td>파일</td>${PS.map(P => `<td style="text-align:center;font-size:12px;color:var(--mute)">${esc(P.file)}</td>`).join('')}</tr>
     <tr><td><b>월 보험료</b></td>${PS.map(P => `<td class="num" style="text-align:center"><b>${fmt(P.premium)}원</b></td>`).join('')}</tr>
     <tr><td>특약 수</td>${sums.map(s => `<td style="text-align:center">${s.n}개</td>`).join('')}</tr>
     <tr><td>갱신형 보험료 비중</td>${sums.map(s => `<td style="text-align:center">${s.ren && !s.renPct ? '1% 미만' : s.renPct + '%'} (${fmt(s.ren)}원)</td>`).join('')}</tr>
     ${S.contracts.length ? `<tr><td>기존 계약과 합친 부족·없음 칸</td>${PS.map(P => `<td style="text-align:center">${lackWith(null)} → <b>${lackWith(P)}</b>개</td>`).join('')}</tr>` : ''}
     <tr><td></td>${PS.map((P, i) => `<td style="text-align:center"><button class="btn sm del" data-pdel="${i}">빼기</button></td>`).join('')}</tr></tbody></table>`;
-  const cell = (x, i) => { const r = x.by[i]; if (!r) return '<td style="text-align:center;color:#bbb">없음</td>'; const other = PS.map((_, j) => x.by[j]).filter(Boolean).map(y => y.amt || 0); const big = PS.length > 1 && !x.only && (r.amt || 0) === Math.max(...other) && new Set(other).size > 1; return `<td style="text-align:center"><b style="${big ? 'color:#C0392B' : ''}">${r.amt == null ? esc(r.raw || '-') : man(r.amt)}</b><div style="font-size:11px;color:var(--mute)">${fmt(r.prem)}원 · ${esc(r.term)}</div></td>`; };
+  const cell = (x, i) => { const r = x.by[i]; if (!r) return '<td style="text-align:center;color:var(--mute)">없음</td>'; const other = PS.map((_, j) => x.by[j]).filter(Boolean).map(y => y.amt || 0); const big = PS.length > 1 && !x.only && (r.amt || 0) === Math.max(...other) && new Set(other).size > 1; return `<td style="text-align:center"><b style="${big ? 'color:var(--red)' : ''}">${r.amt == null ? esc(r.raw || '-') : man(r.amt)}</b><div style="font-size:12px;color:var(--mute)">${fmt(r.prem)}원 · ${esc(r.term)}</div></td>`; };
   const note = x => x.only ? `<span class="chip warn">${PS.map((_, i) => x.by[i] ? PL(i) : '').filter(Boolean).join('·')}안에만</span>` : x.diffAmt ? '<span class="chip me">금액 다름</span>' + (x.diffCond ? ' <span class="chip me">조건 다름</span>' : '') : x.diffCond ? '<span class="chip me">조건 다름</span>' : x.det.length ? '<span class="chip me">세부 다름</span>' : x.sim ? '<span class="chip me">비슷한 담보</span>' : '<span class="chip ok">같음</span>';
-  const ridT = `<table class="rtab"><thead><tr><th>특약</th>${PS.map((_, i) => `<th style="text-align:center">${PL(i)}안</th>`).join('')}<th>비교</th></tr></thead><tbody>${[0, 1, 2].map(g => { const rs = rows.filter(x => cmpGroup(x) === g); if (g === 0) rs.sort((x, y) => Math.min(...Object.keys(x.by)) - Math.min(...Object.keys(y.by))); return rs.length ? `<tr class="gh"><td colspan="${PS.length + 2}">${['① 한쪽에만 있는 특약', '② 같은 특약 · 차이 있음', '③ 공통 (금액·조건 같음)'][g]} <span>${rs.length}개</span></td></tr>` + rs.map(x => `<tr><td><b style="font-size:13px" title="${esc(x.name)}">${esc(x.sn)}</b><div style="font-size:11px;color:var(--mute)">${esc(x.row < 999 && IT[x.row] ? IT[x.row].cat + ' · ' + IT[x.row].n : '본부 양식 밖')}${x.conds.some(c => c.length) ? ' · ' + esc([...new Set([].concat(...x.conds))].join(' · ')) : ''}</div>${x.sim ? `<div style="font-size:11.5px;color:#B7791F;margin-top:2px">이름이 달라요 · ${PS.map((_, i) => x.alias[i] ? PL(i) + ' ' + esc(x.alias[i]) : '').filter(Boolean).join(' / ')}</div>` : ''}${x.det.length ? `<details style="margin-top:4px"><summary style="cursor:pointer;font-size:12px;color:var(--navy)">세부 지급금액 차이 ${x.det.length}개</summary><table style="font-size:12px;margin-top:4px">${x.det.map(d => `<tr><td style="padding:3px 6px">${esc(d.label)}</td>${d.v.map(v => `<td style="padding:3px 6px;text-align:right">${v == null ? '-' : man(v)}</td>`).join('')}</tr>`).join('')}</table></details>` : ''}${covBox(x)}</td>${PS.map((_, i) => cell(x, i)).join('')}<td>${note(x)}</td></tr>`).join('') : ''; }).join('')}</tbody></table>`;
+  const ridT = `<table class="rtab"><thead><tr><th>특약</th>${PS.map((_, i) => `<th style="text-align:center">${PL(i)}안</th>`).join('')}<th>비교</th></tr></thead><tbody>${[0, 1, 2].map(g => { const rs = rows.filter(x => cmpGroup(x) === g); if (g === 0) rs.sort((x, y) => Math.min(...Object.keys(x.by)) - Math.min(...Object.keys(y.by))); return rs.length ? `<tr class="gh"><td colspan="${PS.length + 2}">${['① 한쪽에만 있는 특약', '② 같은 특약 · 차이 있음', '③ 공통 (금액·조건 같음)'][g]} <span>${rs.length}개</span></td></tr>` + rs.map(x => `<tr><td><b style="font-size:13px" title="${esc(x.name)}">${esc(x.sn)}</b><div style="font-size:12px;color:var(--mute)">${esc(x.row < 999 && IT[x.row] ? IT[x.row].cat + ' · ' + IT[x.row].n : '본부 양식 밖')}${x.conds.some(c => c.length) ? ' · ' + esc([...new Set([].concat(...x.conds))].join(' · ')) : ''}</div>${x.sim ? `<div style="font-size:12px;color:var(--amber);margin-top:2px">이름이 달라요 · ${PS.map((_, i) => x.alias[i] ? PL(i) + ' ' + esc(x.alias[i]) : '').filter(Boolean).join(' / ')}</div>` : ''}${x.det.length ? `<details style="margin-top:4px"><summary style="cursor:pointer;font-size:12px;color:var(--ink)">세부 지급금액 차이 ${x.det.length}개</summary><table style="font-size:12px;margin-top:4px">${x.det.map(d => `<tr><td style="padding:3px 6px">${esc(d.label)}</td>${d.v.map(v => `<td style="padding:3px 6px;text-align:right">${v == null ? '-' : man(v)}</td>`).join('')}</tr>`).join('')}</table></details>` : ''}${covBox(x)}</td>${PS.map((_, i) => cell(x, i)).join('')}<td>${note(x)}</td></tr>`).join('') : ''; }).join('')}</tbody></table>`;
   const tail = `<textarea id="cmpTxt" hidden>${esc(cmpText(rows, sen))}</textarea>
   <div class="note" style="margin-top:14px">설계서는 회사가 제공한 요약본이라 실제 보장은 약관과 청약서 기준이에요. 읽은 값이 설계서와 다르면 알려 주세요.</div>`;
   if (part !== 'det') return head + drop + `<div class="card" style="margin-top:16px">${sumT}</div>
-  ${PS.length > 1 ? `<div class="card" style="margin-top:14px;border-left:4px solid var(--gold);border-radius:0 12px 12px 0"><b style="color:var(--navy)">비교 정리</b>${cmpSummaryHtml(rows)}</div>` : ''}` + tail;
+  ${PS.length > 1 ? `<div class="card" style="margin-top:14px;border-left:4px solid var(--accent);border-radius:0 12px 12px 0"><b style="color:var(--ink)">비교 정리</b>${cmpSummaryHtml(rows)}</div>` : ''}` + tail;
   return head + `<div class="card" style="margin-top:4px"><div class="row" style="gap:8px;margin-bottom:6px">${PS.map((P, i) => `<span class="chip">${PL(i)}안 · ${esc(P.insurer)} · 월 ${fmt(P.premium)}원</span>`).join('')}</div><div style="font-size:12px;color:var(--mute);margin:4px 0 8px">빨간 숫자는 같은 특약 중 금액이 큰 쪽이에요. 가입금액(만원) 아래는 특약 보험료와 보험기간이에요.</div>${ridT}</div>` + tail;
 }
 function cmpText(rows, sen) {
@@ -2504,9 +2523,9 @@ setInterval(() => { if (boxKey && !boxOpenMode && Date.now() - lastAct > 30 * 60
 function vBox() {
   if (boxHas === null) { boxCheck().then(render); return '<div class="empty">보관함 확인 중…</div>'; }
   const head = `<div class="kick">고객 보관함</div><h1>고객 보관함</h1><p class="sub">분석한 고객을 <b>이 PC의 이 브라우저 안에만</b> 저장해요. 서버로 보내지 않고 비밀번호로 암호화해서, 다른 PC나 다른 설계사와는 공유되지 않아요.</p>`;
-  if (!boxHas) return head + `<div class="card" style="max-width:560px"><b style="color:var(--navy)">보관함 만들기</b><p style="color:var(--mute);font-size:13px;margin:6px 0 12px">비밀번호는 <b>선택</b>이에요. 이 PC를 혼자 쓰면 비워 두고 만들어도 돼요. 다른 사람과 같이 쓰는 PC라면 비밀번호를 거는 걸 권해요. 비밀번호는 나중에 걸거나 풀 수 있어요.</p>
+  if (!boxHas) return head + `<div class="card" style="max-width:560px"><b style="color:var(--ink)">보관함 만들기</b><p style="color:var(--mute);font-size:13px;margin:6px 0 12px">비밀번호는 <b>선택</b>이에요. 이 PC를 혼자 쓰면 비워 두고 만들어도 돼요. 다른 사람과 같이 쓰는 PC라면 비밀번호를 거는 걸 권해요. 비밀번호는 나중에 걸거나 풀 수 있어요.</p>
     <input class="inp" type="password" id="bxP1" placeholder="비밀번호 (선택, 4자 이상)" style="margin-bottom:8px"><input class="inp" type="password" id="bxP2" placeholder="비밀번호 확인" style="margin-bottom:12px"><button class="btn pri" data-a="bxCreate">보관함 만들기</button></div>`;
-  if (!boxKey) return head + `<div class="card" style="max-width:520px"><b style="color:var(--navy)">보관함 열기</b><p style="color:var(--mute);font-size:13px;margin:6px 0 12px">30분 동안 쓰지 않으면 자동으로 잠겨요.</p>
+  if (!boxKey) return head + `<div class="card" style="max-width:520px"><b style="color:var(--ink)">보관함 열기</b><p style="color:var(--mute);font-size:13px;margin:6px 0 12px">30분 동안 쓰지 않으면 자동으로 잠겨요.</p>
     <input class="inp" type="password" id="bxPw" placeholder="보관함 비밀번호" style="margin-bottom:12px"><div class="row"><button class="btn pri" data-a="bxUnlock">열기</button><span class="right"></span><button class="btn sm" data-a="bxReset" style="color:var(--mute)">비밀번호를 잊었어요</button></div></div><div style="margin-top:12px"><button class="btn sm" id="bOpen">보관함 없이 파일 가져오기</button></div>`;
   const now = new Date(); now.setHours(0, 0, 0, 0);
   const dd = s => { if (!s) return 9e9; const d = new Date(s.replace(/\./g, '-')); return Math.round((d - now) / 864e5); };
@@ -2515,9 +2534,9 @@ function vBox() {
   const row = x => `<tr><td><b>${esc(x.name)}</b> <span style="color:var(--mute);font-size:12px">${x.age ? x.age + '세' : ''} ${esc(x.gender || '')}</span>${x.id === S.id ? ' <span class="chip me">지금 보는 고객</span>' : ''}</td><td class="num">${x.n}건 · ${fmt(x.prem)}원</td><td>${x.next ? `${esc(x.next.d)} <span class="chip ${dd(x.next.d) <= 30 ? 'no' : 'x'}">${esc(x.next.k)}</span>` : '-'}</td><td style="color:var(--mute);font-size:12px">${esc(ymd(new Date(x.updated)))}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm pri" data-bxo="${x.id}">열기</button> <button class="btn sm del" data-bxd="${x.id}">삭제</button></td></tr>`;
   return head + `<div class="row" style="margin-bottom:14px"><input class="inp" id="bxQ" value="${esc(boxQ)}" placeholder="고객 이름 검색" style="max-width:260px"><span class="right"></span>${S.contracts.length ? `<button class="btn gold" data-a="bxSave">지금 고객 저장${S.customer ? ' (' + esc(S.customer) + ')' : ''}</button>` : ''}${boxOpenMode ? '<button class="btn" data-a="bxPw">비밀번호 걸기</button>' : '<button class="btn" data-a="bxPw">비밀번호 변경·해제</button><button class="btn" data-a="bxLock">잠그기</button>'}</div>
   ${boxOpenMode ? '<div class="note" style="margin-bottom:14px">비밀번호 없이 쓰는 중이에요. 이 PC의 이 브라우저를 쓰는 사람은 누구나 보관함을 볼 수 있어요.</div>' : ''}
-  ${soon.length ? `<div class="card" style="margin-bottom:14px;border-color:#F0C9C2;background:#FFF8F6"><b style="color:var(--red)">30일 안에 연락할 고객 ${soon.length}명</b><div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px">${soon.map(x => `<button class="btn sm" data-bxo="${x.id}">${esc(x.name)} · ${esc(x.next.d.slice(5))} ${esc(x.next.k)}</button>`).join('')}</div></div>` : ''}
+  ${soon.length ? `<div class="card" style="margin-bottom:14px;border-color:var(--danger-line);background:var(--danger-bg)"><b style="color:var(--red)">30일 안에 연락할 고객 ${soon.length}명</b><div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px">${soon.map(x => `<button class="btn sm" data-bxo="${x.id}">${esc(x.name)} · ${esc(x.next.d.slice(5))} ${esc(x.next.k)}</button>`).join('')}</div></div>` : ''}
   <div class="card">${list.length ? `<table><thead><tr><th>고객</th><th class="num">계약 · 월 보험료</th><th>다음 연락</th><th>저장일</th><th></th></tr></thead><tbody>${list.map(row).join('')}</tbody></table>` : `<div class="empty" style="padding:30px 0">${q ? '검색 결과가 없어요.' : '아직 저장한 고객이 없어요. 분석을 마치면 자동으로 저장돼요.'}</div>`}</div>
-  <div class="card" style="margin-top:14px"><div class="row"><div><b style="color:var(--navy)">백업 · 다른 PC로 옮기기</b><div style="color:var(--mute);font-size:12.5px;margin-top:3px">브라우저 기록을 지우면 보관함도 지워져요. 중요한 고객은 파일로 내보내 두고, 다른 PC에서는 가져오기로 불러오세요.</div></div><span class="right"></span>${S.contracts.length ? '<button class="btn sm" id="bSave">지금 고객 파일로 내보내기</button>' : ''}<button class="btn sm" id="bOpen">파일 가져오기</button></div></div>
+  <div class="card" style="margin-top:14px"><div class="row"><div><b style="color:var(--ink)">백업 · 다른 PC로 옮기기</b><div style="color:var(--mute);font-size:12.5px;margin-top:3px">브라우저 기록을 지우면 보관함도 지워져요. 중요한 고객은 파일로 내보내 두고, 다른 PC에서는 가져오기로 불러오세요.</div></div><span class="right"></span>${S.contracts.length ? '<button class="btn sm" id="bSave">지금 고객 파일로 내보내기</button>' : ''}<button class="btn sm" id="bOpen">파일 가져오기</button></div></div>
   <div class="note" style="margin-top:14px">보관함이 열려 있는 동안에는 분석 내용이 <b>자동으로 저장</b>돼요. 주소(사이트)가 다르면 보관함도 따로예요.</div>`;
 }
 
